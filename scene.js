@@ -1,5 +1,5 @@
-// One set of blocks that rebuilds itself into nine objects as the page scrolls:
-// 0 Simurgh with the scales, 1 shamseh rosette, 2 network of stars, 3 arcade, 4 Cyrus Cylinder, 5 globe, 6 star chip, 7 the nine colours, 8 gavel
+// One set of blocks that rebuilds itself as the page scrolls: 0 loose, 1 shamseh rosette, 2 network of stars, 3 arcade, 4 Cyrus Cylinder, 5 globe, 6 star chip, 7 the nine colours, 8 loose.
+// Separate glazed models join it: portrait.js (opening), dome.js (tilework chapter), simurgh.js (contact)
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -16,15 +16,11 @@ $('#copy').onclick = async e => {
   setTimeout(() => b.textContent = label, 2200);
 };
 
-// Introduction: each legal sentence is rewritten, letter by letter, into the code below it
-if (!still && window.IntersectionObserver) {
-  const seen = new IntersectionObserver(es => es.forEach(({ isIntersecting, target: c }) => {
-    if (!isIntersecting) return; seen.unobserve(c);
-    const end = c.textContent, from = c.previousElementSibling.textContent, t0 = performance.now(), marks = '01{}();=<>§'; c.setAttribute('aria-label', end);
-    const step = now => { const k = (now - t0) / 1500 * (end.length + 12); let o = ''; for (let i = 0; i < end.length; i++) o += i < k - 12 ? end[i] : i < k ? marks[Math.floor(Math.random() * marks.length)] : from[i] || ' '; c.textContent = o; if (k < end.length + 12) requestAnimationFrame(step); else c.textContent = end; };
-    requestAnimationFrame(step);
-  }), { rootMargin: '0px 0px -28% 0px' });
-  $$('.gap code').forEach(c => seen.observe(c));
+// About: the words light up as they are read
+if (!still) {
+  const lines = $$('.say').map(p => { p.innerHTML = p.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); return [...p.children]; });
+  const light = () => lines.forEach(ws => { const r = ws[0].parentNode.getBoundingClientRect(), k = (innerHeight * .86 - r.top) / (r.height + innerHeight * .16) * ws.length; ws.forEach((w, i) => w.classList.toggle('lit', i < k)); });
+  addEventListener('scroll', light, { passive: true }); addEventListener('resize', light); light();
 }
 
 const small = innerWidth < 900;
@@ -64,34 +60,7 @@ const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i
 const edge = (p, x, y) => { let m = 1e9; p.forEach((a, i) => { const b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)); m = Math.min(m, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t)); }); return m; };
 
 const build = [
-h => { // Simurgh, wings beating, holding the scales: law on one pan, code on the other
-  const k = kit(h), f = h * .86;
-  // body with feather scales, neck, head, beak, crest
-  const skin = (y, a) => [4, 6, 4, 2][(Math.round(y / h / 1.6) + (Math.round(a / TAU * 10) % 2 ? 1 : 0) + 400) % 4];
-  for (let y = -.75; y <= .95; y += h) { const q = .52 * Math.sqrt(Math.max(0, 1 - ((y - .05) / .92) ** 2)), n = Math.max(3, Math.round(TAU * q / h)); for (let i = 0; i < n; i++) { const a = i / n * TAU; put(Math.cos(a) * q, y, Math.sin(a) * q, skin(y, a), f); } }
-  const nx = t => -Math.sin(t * 2.2) * .34;
-  for (let t = 0; t <= 1; t += h / 1.25) { const q = mix(.36, .19, t), n = Math.round(TAU * q / h), y = .68 + t * 1.2; for (let i = 0; i < n; i++) { const a = i / n * TAU; put(nx(t) + Math.cos(a) * q, y, .12 + t * .2 + Math.sin(a) * q, t < .12 || t > .9 ? 1 : skin(y, a), f); } }
-  k.ball(-.36, 2.06, .32, .3, 0);
-  for (const [q, c] of [[.1, 1], [.05, 5]]) for (let i = 0; i < 9; i++) put(-.44 + Math.cos(i * TAU / 9) * q, 2.12 + Math.sin(i * TAU / 9) * q, .62 + (c == 5 ? .03 : 0), c, f * .8);
-  for (let t = 0; t <= 1; t += .055) { const q = .17 * Math.pow(1 - t, .8); for (let i = 0; i < 9; i++) put(-.6 - t * .5, 2.03 - t * t * .3 + Math.sin(i * TAU / 9) * q, .34 + Math.cos(i * TAU / 9) * q, 1, f * .9); }
-  for (let c = 0; c < 5; c++) for (let t = 0; t <= 1; t += h / 1.2) { const a = 1.75 - c * .42 - t * .55, q = .25 + t * (.95 - c * .05); put(-.34 + Math.cos(a) * q, 2.08 + Math.sin(a) * q, .28 - t * .2, t > .84 ? 1 : [9, 4, 12, 7, 11][c], f * (t > .84 ? 1.7 : .85)); }
-  // wings: arm, flight feathers, two rows of coverts
-  for (const e of [-1, 1]) {
-    const arm = u => [.34 + u * 1.75, .62 + Math.sin(u * 2.3) * .95, -.12 - u * .2];
-    for (let u = 0; u <= 1; u += h / 2.4) { const [x, y, z] = arm(u); for (let i = 0; i < 6; i++) put(e * x, y + Math.cos(i * TAU / 6) * .1, z + Math.sin(i * TAU / 6) * .1, 1, f, 4); }
-    const row = (n, len, wid, dz, tint) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), [x, y, z] = arm(u), a = mix(-1.5, .62, Math.pow(u, 1.25)), L = len(u); for (let q = 0; q <= L; q += h) { const t = q / L, w = wid * Math.sqrt(Math.max(0, Math.min(1, (1 - t) * 3.2))) * mix(.75, 1, t), b = a - t * t * .22; for (let v = -w; v <= w + .001; v += h) put(e * (x + Math.cos(b) * q - Math.sin(b) * v), y + Math.sin(b) * q + Math.cos(b) * v, z + dz + i * .012, tint(t, Math.abs(v) < h * .5, i), f, 4); } } };
-    row(13, u => mix(1.05, 2.15, Math.sin(u * 1.75)), .17, 0, (t, mid, i) => t > .88 ? 1 : mid ? 0 : t > .62 ? 4 : i % 2 ? 2 : 6);
-    row(10, u => mix(.6, 1.05, u), .15, .1, (t, mid, i) => t > .8 ? 0 : mid ? 1 : i % 2 ? 9 : 12);
-    row(8, u => mix(.35, .55, u), .13, .19, (t, mid, i) => t > .72 ? 1 : i % 2 ? 4 : 11);
-  }
-  // tail plumes ending in eyes
-  for (let c = -3; c <= 3; c++) { const X = c * .82, Y = -3.25 + Math.abs(c) * .34; let x, y; for (let t = 0; t <= 1; t += h / 3.1) { x = X * Math.pow(t, 1.35) + Math.sin(t * 5) * .1 * Math.sign(c); y = mix(-.6, Y, t); for (let v = -1; v <= 1; v++) if (!v || t > .12) put(x + v * h * (1 + t * .7), y - Math.abs(v) * h * .7, -.45 - t * .25, v ? (c % 2 ? 7 : 8) : 0, f * .8, 5); } for (let q = .22; q > 0; q -= h) for (let i = 0, n = Math.max(1, Math.round(TAU * q / h)); i < n; i++) put(x + Math.cos(i / n * TAU) * q, y - .1 + Math.sin(i / n * TAU) * q * 1.25, -.68, q > .16 ? 1 : q > .08 ? 4 : 5, f, 5); }
-  // talons and scales
-  for (const e of [-1, 1]) { k.line([e * .2, -.65, .15], [e * .16, -1.05, .5], 1, 1); k.line([e * .16, -1.05, .5], [e * .32, -1.12, .72], 1, .8); k.line([e * .16, -1.05, .5], [e * .03, -1.12, .74], 1, .8); }
-  for (let x = -1.3; x <= 1.3; x += h * .8) for (let i = 0; i < 4; i++) put(x, -1.15 + Math.cos(i * TAU / 4) * .05, .62 + Math.sin(i * TAU / 4) * .05, 0, f, 1);
-  [[-1.3, 2], [1.3, 3]].forEach(([x, p]) => { k.ball(x, -1.15, .62, .1, 1, p); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .5; k.line([x, -1.2, .62], [x + Math.cos(a) * .58, -2.1, .62 + Math.sin(a) * .58], 0, .5, .8, p); } for (let q = .6; q > 0; q -= h) for (let i = 0, n = Math.max(1, Math.round(TAU * q / h)); i < n; i++) put(x + Math.cos(i / n * TAU) * q, -2.1 - .24 * (1 - (q / .6) ** 2), .62 + Math.sin(i / n * TAU) * q, 0, f, p); });
-  k.box(-1.58, -1.02, -2.17, -2.02, .4, .84, 4, 2); k.box(-1.53, -1.07, -1.98, -1.88, .43, .81, 0, 2); k.box(1.08, 1.52, -2.18, -1.74, .4, .84, 1, 3);
-},
+() => { }, // loose blocks around the tiled portrait of portrait.js
 h => { // rosette: white straps raised around coloured tiles
   const S = 53, rim = tiles.slice(1, 9).map(t => t[0]);
   for (let x = -3.4; x <= 3.4; x += h) for (let y = -3.4; y <= 3.4; y += h) {
@@ -167,14 +136,8 @@ h => { // patterns of growth: loose tiles find their place in the frame; one is 
     else if (near > h * S * .55 && (Math.hypot(X, Y) < 118 || rim.some(p => edge(p, X, Y) < 14))) put(x, y, .1, 3, h * .85);
   }
 },
-h => { // gavel
-  const k = kit(h), X = -1.1;
-  k.tube(X, -.85, .85, 0, .68, 2, 1); for (const s of [-1, 1]) { k.tube(X, Math.min(s * .85, s * 1.1), Math.max(s * .85, s * 1.1), 0, .8, 0, 1); k.disc(X, s * 1.12, 0, .8, 0, 1); k.disc(X, s * .84, 0, .8, 0, 1); }
-  k.tube(X, -.07, .07, 0, .72, 1, 1);
-  k.tube(0, X + .7, 3.1, 0, .16, 0, 1, 'x'); k.tube(0, 2.5, 3.2, 0, .23, 2, 1, 'x'); k.ball(3.3, 0, 0, .27, 0, 1);
-  k.tube(X, -1.75, -1.25, 0, 1.35, 2); for (let x = -1.35; x <= 1.35; x += h) for (let z = -1.35; z <= 1.35; z += h) if (Math.hypot(x, z) < 1.33) put(X + x, -1.2, z, inside(star, x * 62, z * 62) ? 4 : 0, h * .86); k.tube(X, -1.98, -1.8, 0, 1.6, 0);
-  for (let r = 1.9; r < 5; r += h * 2) { const n = Math.round(TAU * r / h / 1.6); for (let i = 0; i < n; i++) put(X + Math.cos(i / n * TAU) * r, -2.05, Math.sin(i / n * TAU) * r, 3, h * .7, 2); }
-}];
+() => { } // loose blocks around the Simurgh, whose feathers are in simurgh.js
+];
 
 // find the finest grid that fits the block budget, then fill the rest with drifting dust
 const shapes = build.map((f, s) => {
@@ -196,24 +159,18 @@ if (renderer) {
   const box = new THREE.BoxGeometry(1, 1, 1), geo = new THREE.InstancedBufferGeometry(); geo.index = box.index; geo.setAttribute('position', box.attributes.position); geo.setAttribute('normal', box.attributes.normal); geo.instanceCount = N;
   shapes.forEach(s => { s.a = new THREE.InstancedBufferAttribute(s.pos, 4); s.p = new THREE.InstancedBufferAttribute(s.part, 1); });
   const r4 = new Float32Array(N * 4); for (let i = 0; i < r4.length; i++) r4[i] = rnd(); geo.setAttribute('aR', new THREE.InstancedBufferAttribute(r4, 4));
-  const U = { uC: { value: palette.map(c => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); }) }, uF: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uT: { value: 0 }, uTilt: { value: 0 }, uUp: { value: .5 }, uWave: { value: 9 }, uPick: { value: -9 }, uJoin: { value: 1 }, uHide: { value: 0 }, uOff: { value: palette.map((_, i) => { const t = tiles.slice(1, 9).find(t => t[1] == i); if (!t) return new THREE.Vector2(); const m = t[0].reduce((a, q) => [a[0] + q[0] / 5, a[1] + q[1] / 5], [0, 0]), l = Math.hypot(...m); return new THREE.Vector2(m[0] / l * 1.15, m[1] / l * 1.15); }) }, uPtr: { value: new THREE.Vector2(99, 99) }, uFog: { value: new THREE.Vector2(14, 34) }, uMist: { value: new THREE.Vector3(.06, .1, .3) }, uGrow: { value: cities.map(() => 0) }, uBase: { value: cities.map(c => new THREE.Vector3(...onGlobe(c[1], c[2], R + .04))) },
+  const U = { uC: { value: palette.map(c => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); }) }, uF: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uT: { value: 0 }, uPick: { value: -9 }, uJoin: { value: 1 }, uHide: { value: 0 }, uOff: { value: palette.map((_, i) => { const t = tiles.slice(1, 9).find(t => t[1] == i); if (!t) return new THREE.Vector2(); const m = t[0].reduce((a, q) => [a[0] + q[0] / 5, a[1] + q[1] / 5], [0, 0]), l = Math.hypot(...m); return new THREE.Vector2(m[0] / l * 1.15, m[1] / l * 1.15); }) }, uPtr: { value: new THREE.Vector2(99, 99) }, uFog: { value: new THREE.Vector2(14, 34) }, uMist: { value: new THREE.Vector3(.06, .1, .3) }, uGrow: { value: cities.map(() => 0) }, uBase: { value: cities.map(c => new THREE.Vector3(...onGlobe(c[1], c[2], R + .04))) },
     uCity: { value: cities.map(c => { const n = new THREE.Vector3(...onGlobe(c[1], c[2], 1)), e = new THREE.Vector3(0, 1, 0).cross(n).normalize(), u = n.clone().cross(e).multiplyScalar(.93).addScaledVector(n, .37).normalize(), z = e.clone().cross(u), k = 1.12; return new THREE.Matrix3().set(e.x * k, u.x * k, z.x * k, e.y * k, u.y * k, z.y * k, e.z * k, u.z * k, z.z * k); }) } };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: `
 attribute vec4 aA,aB,aR; attribute float aPA,aPB;
-uniform float uF,uA,uB,uT,uTilt,uUp,uWave,uPick,uJoin,uHide; uniform vec2 uOff[14]; uniform mat3 uCity[7]; uniform vec3 uBase[7]; uniform float uGrow[7]; uniform vec2 uPtr,uFog; uniform vec3 uC[14];
+uniform float uF,uA,uB,uT,uPick,uJoin,uHide; uniform vec2 uOff[14]; uniform mat3 uCity[7]; uniform vec3 uBase[7]; uniform float uGrow[7]; uniform vec2 uPtr,uFog; uniform vec3 uC[14];
 varying vec3 vN,vC; varying float vG,vFog;
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 vec3 act(vec3 p,float part,float sh){
-  if(sh<.5&&part>.5){vec2 v=vec2(0.,-1.15);
-    if(part<1.5)p.xy=rot(p.xy-v,uTilt)+v; else if(part<3.5){vec2 e=vec2(part<2.5?-1.3:1.3,0.);p.xy+=rot(e,uTilt)-e;}
-    else if(part<4.5){float s=sign(p.x),d=max(abs(p.x)-.34,0.),b=sin(uT*2.1-d*.55); vec2 o=vec2(s*.34,.7); p.xy=rot(p.xy-o,s*b*.2)+o; p.y+=b*d*d*.045; p.z+=cos(uT*2.1-d*.7)*d*.16;}
-    else {float d=max(-.6-p.y,0.); p.x+=sin(uT*1.4+d*1.3)*d*.07; p.z+=cos(uT*1.1+d)*d*.06;}}
   if(sh>4.5&&sh<5.5&&part>.5){int c=int(part-.5);p=uBase[c]+uCity[c]*(p*uGrow[c]);}
   if(sh>3.5&&sh<4.5)p.yz=rot(p.yz,uT*.22);
   if(sh>6.5&&sh<7.5){float on=max(0.,1.-abs(part-uPick)); p.z+=on*.9; vec2 o=uOff[int(part+.5)]; float j=part>4.5&&part<5.5?max(uJoin,.62+.08*sin(uT*.9)):uJoin; p.xy+=o*j; if(part>3.5)p.z+=j*(.5+.5*sin(uT*.9+part*1.7))*.7;}
   if(sh>.5&&sh<1.5)p.xy=rot(p.xy,uT*.09);
-  if(sh>7.5){ if(part>.5&&part<1.5){vec2 v=vec2(3.3,0.);p.xy=rot(p.xy-v,-uUp)+v;}
-    else if(part>1.5){float d=length(p.xz-vec2(-1.1,0.))-1.6-uWave*4.; p.y+=.55*exp(-d*d*5.)*exp(-uWave*1.4);} }
   return p;}
 vec3 col(float c){return uC[int(c+.5)];}
 void main(){
@@ -247,15 +204,17 @@ void main(){vec3 n=normalize(vN);
   const core = new THREE.Mesh(new THREE.SphereGeometry(R - .06, 48, 32), new THREE.MeshBasicMaterial({ color: 0x0d1646 })); group.add(core);
 
   const dome = makeDome(small, still), D7 = dome.U, mo = $('#mosaic'), arms = $$('.arms li'); let dp = 0, armHover = -9; scene.add(dome.mesh);
+  const face = makePortrait(), fU = face.U; scene.add(face.mesh);
+  const bird = makeSimurgh(small, still), bU = bird.U; let born = 0; scene.add(bird.mesh);
   arms.forEach((l, n) => { const a = l.firstElementChild; a.onpointerenter = a.onfocus = () => armHover = n; a.onpointerleave = a.onblur = () => armHover = -9; });
   $('#cities').innerHTML = cities.map(c => `<span>${c[0]}</span>`).join('');
   const tags = $$('#cities span'), stops = $$('.stops li'), secs = $$('section'), me = $('#me'), sl = $('#sl'), sr = $('#sr');
   const starts = [1, 2, 3, 4, 5, 6, 7, 8].map(k => secs.find(s => +s.dataset.s == k));
   // pose of each object: tilt x, turn y, lift y, side (1 = right of the text), scale
   const pose = [[.02, -.22, -.1, 1, .83], [0, -.1, .2, 1, .92], [.05, .25, 0, 1, .92], [0, 0, 0, 1, 1], [.12, .42, 0, -1, .95], [0, 0, 0, 1, .95], [-.5, .42, 0, -1, .76], [-.2, .28, -.32, 1, .74], [.22, -.38, .1, 1, .84]];
-  const names = ['The Simurgh, carrying the scales of justice', '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'The gavel and the star'], cap = $('#cap');
+  const names = [`A portrait in ${face.count.toLocaleString('en')} cut tiles`, '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'The Simurgh, carrying the scales of justice'], cap = $('#cap');
   const hues = $$('.hues li'); let hover = null, pick = -9, join = 1; hues.forEach(l => { l.onpointerenter = e => { if (e.pointerType == 'mouse') hover = l; }; l.onpointerleave = () => hover = null; });
-  let W, H, wide, prog = 0, turn = 0, walk = 0, seg = -1, ptr = { x: 0, y: 0, on: 0 }, sm = { x: 0, y: 0 }, slow = 0, last = 0, struck = false;
+  let W, H, wide, prog = 0, turn = 0, walk = 0, seg = -1, ptr = { x: 0, y: 0, on: 0 }, sm = { x: 0, y: 0 }, slow = 0, last = 0;
   const size = () => { W = innerWidth; H = innerHeight; wide = W > 900; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); cam.aspect = W / H; };
   addEventListener('resize', size); size();
   addEventListener('pointermove', e => { if (e.pointerType == 'touch') return; ptr = { x: e.clientX / W * 2 - 1, y: 1 - e.clientY / H * 2, on: 1 }; });
@@ -280,14 +239,6 @@ void main(){vec3 n=normalize(vN);
     join = mix(join, 1 - smooth((through(starts[6]) - .12) / .5), ease); U.uJoin.value = join;
     let hue = hover; if (!hue) for (const l of hues) if (l.getBoundingClientRect().top < H * .62) hue = l;
     const want = hue ? +hue.dataset.k : -9; hues.forEach(l => l.classList.toggle('on', l == hue)); if (want != pick) { pick = want; U.uPick.value = want; }
-
-    // scales tip toward the pointer
-    U.uTilt.value = Math.sin(T * .9) * .06 - sm.x * .2;
-    // gavel falls when its section arrives, and again on the copy button
-    if (prog > 7.93 && !struck) { struck = true; strikeAt = performance.now() / 1000 + .25; } if (prog < 7.5) struck = false;
-    const q = performance.now() / 1000 - strikeAt; let up = .5 + Math.sin(T * 1.2) * .03;
-    if (!still && q > 0 && q < 1.5) up = q < .16 ? .5 * (1 - (q / .16) ** 2) : q < .42 ? .02 : .5 * smooth((q - .42) / 1.05);
-    U.uUp.value = up; U.uWave.value = q > .16 && !still ? q - .16 : 9;
 
     const A = pose[i], B = pose[i + 1], e = smooth(f), po = A.map((a, j) => mix(a, B[j], e));
     // each chapter has its own tile: its colour lights the room and its piece fills the mark in the header
@@ -315,6 +266,20 @@ void main(){vec3 n=normalize(vN);
     sl.style.opacity = clamp(.5 + po[3] / 2); sr.style.opacity = clamp(.5 - po[3] / 2);
     if (wide && !still) me.style.transform = `translate3d(${sm.x * -16}px,${sm.y * 8}px,0)`;
 
+    // the portrait gathers when the page opens and scatters into the next chapter
+    face.mesh.visible = prog < .98;
+    if (face.mesh.visible) {
+      born = still ? 1 : Math.min(1, born + dt / 2.8); fU.uIn.value = born; fU.uOut.value = still ? +(prog > .5) : clamp(prog * 1.15); fU.uT.value = T; fU.uPtr.value.copy(U.uPtr.value);
+      fU.uL.value.set(mix(2.6, ptr.x * 4.5, ptr.on * .6), mix(3.4, ptr.y * 3.5, ptr.on * .5), 5 - dist);
+      face.mesh.rotation.set(-sm.y * .16, -.1 + sway * .7 + sm.x * .3, 0); face.mesh.position.set(0, wide ? .3 : .55, 0); face.mesh.scale.setScalar(wide ? .98 : .94);
+    }
+    // the Simurgh gathers in the last chapter; copying the address sets the scales swinging
+    bird.mesh.visible = prog > 7.02;
+    if (bird.mesh.visible) {
+      const q = performance.now() / 1000 - strikeAt; bU.uIn.value = still ? +(prog > 7.5) : clamp((prog - 7) * 1.05); bU.uT.value = T; bU.uTilt.value = Math.sin(T * .9) * .055 - sm.x * .16 + (q > 0 && q < 5 && !still ? .3 * Math.exp(-q * 1.1) * Math.sin(q * 6) : 0); bU.uLook.value.set(sm.x * .32 + Math.sin(T * .5) * .05, sm.y * .2); bU.uPtr.value.copy(U.uPtr.value);
+      bU.uL.value.set(mix(3.2, ptr.x * 4.5, ptr.on * .6), mix(3.6, ptr.y * 3.5, ptr.on * .5), 4.2 - dist);
+      bird.mesh.rotation.set(-sm.y * .1, .16 + (sway + sm.x * .2), -.03); bird.mesh.position.set(-.05, (wide ? -.05 : .1) + (still ? 0 : Math.sin(T * .7) * .06), 0); bird.mesh.scale.setScalar(.82);
+    }
     // the tiled dome: assembled by the scroll, taken apart when the next chapter arrives
     const mr = mo.getBoundingClientRect(), dIn = smooth((H * .95 - mr.top) / (H * .7)), dOut = smooth((H * .98 - mr.bottom) / (H * .75));
     dp = mix(dp, still ? 1 : clamp((H * .35 - mr.top) / (mr.height - H * .85)), ease); U.uHide.value = dIn * (1 - dOut); mesh.visible = U.uHide.value < .999;
