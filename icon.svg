@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 -10 460 460" width="180" height="180"><defs><clipPath id="c"><rect x="0" y="-10" width="800" height="900"/></clipPath></defs>
+<rect x="150" y="-10" width="460" height="460" fill="#2c58ff"/><g clip-path="url(#c)">
+<path d="M297 330L296 420L380 470L460 420L458 330Z" fill="#c9d8ff"/>
+<path d="M30 800C36 640 60 520 96 488C160 462 240 430 296 380L380 560L460 386C530 440 600 462 660 488C700 530 720 640 730 800Z" fill="#0b1743"/>
+<path d="M296 380L380 456L460 386L468 420L380 640L290 420Z" fill="#fff"/>
+<path d="M296 380L226 484L262 496L222 512L372 760L380 640ZM460 386L528 480L496 492L540 508L388 760L380 640Z" fill="#17308f"/>
+<path d="M350 458H410L398 500L418 600L380 720L342 600L364 500Z" fill="#ffab3a"/>
+<ellipse cx="265" cy="256" rx="17" ry="42" fill="#c9d8ff"/><ellipse cx="500" cy="262" rx="17" ry="42" fill="#c9d8ff"/>
+<path d="M276 100H492V250C492 310 470 352 418 380Q384 392 350 380C300 352 278 310 278 250Z" fill="#f4f2ec"/>
+<path d="M384 100H492V250C492 310 470 352 418 380Q400 387 384 387Z" fill="#dbe5ff"/>
+</g><path d="M272 222C262 180 260 130 272 100C276 70 306 40 345 33C385 18 440 28 470 50C500 62 516 95 513 130C514 165 508 200 498 226L484 222C484 190 478 160 466 134C430 128 400 134 372 126C345 120 325 112 308 108C296 130 286 160 286 222Z" fill="#05070e"/><path d="M318 92C350 60 400 52 452 78M352 104C390 84 430 84 470 106" fill="none" stroke="#2c58ff" stroke-width="6" stroke-linecap="round"/><path d="M300 176Q330 160 362 174M406 176Q438 162 470 178" fill="none" stroke="#05070e" stroke-width="10" stroke-linecap="round"/><path d="M384 228L372 278H396" fill="none" stroke="#8db2ff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="none" stroke="#05070e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="331" cy="215" rx="42" ry="35"/><ellipse cx="437" cy="217" rx="42" ry="37"/><path d="M371 206Q384 197 397 206M289 206L268 202M479 208L500 212"/><path d="M352 316Q384 322 416 314" stroke-width="7"/></g></svg>
