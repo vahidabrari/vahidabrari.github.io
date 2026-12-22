@@ -1,4 +1,4 @@
-// Mo'arraq: a dome of separately cut, glazed tiles. Every piece is its own small solid; the shader flies it to its place.
+// Iranian tilework: a dome of separately cut, glazed tiles. Every piece is its own small solid; the shader flies it to its place.
 // Nine spiral arms, one for each part of the story; the last arm is left open on purpose.
 window.makeDome = (small, still) => {
   const K = small ? 27 : 36, arm = K / 9, R = 3.95, Z = 1.14, unit = Math.PI / K, m0 = .1, rows = Math.floor((2.42 - m0) / unit / 1.5);

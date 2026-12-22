@@ -284,7 +284,7 @@ void main(){vec3 n=normalize(vN);
     glow.lerp(tone.set(here.dataset.g || '#2a5be0'), still ? 1 : ease * .35);
     deep.copy(night).lerp(glow, .42); back.style.setProperty('--gx', (wide ? 50 + 20 * po[3] : 50) + '%'); back.style.setProperty('--g1', '#' + glow.getHexString()); back.style.setProperty('--g2', '#' + deep.getHexString()); fog.copy(night).lerp(glow, .3); U.uMist.value.set(fog.r, fog.g, fog.b); core.material.color.copy(night).lerp(glow, .12);
 
-    const at7 = Math.round(prog), line7 = here.id == 'documents' ? '' : here.id == 'mosaic' ? `A mo‘arraq dome, ${dome.count.toLocaleString('en')} separate pieces` : names[at7]; if (cap.textContent != line7) { cap.textContent = line7; cap.className = pose[at7][3] < 0 ? 'l' : ''; }
+    const at7 = Math.round(prog), line7 = here.id == 'documents' ? '' : here.id == 'mosaic' ? `An Iranian tiled dome, ${dome.count.toLocaleString('en')} separate pieces` : names[at7]; if (cap.textContent != line7) { cap.textContent = line7; cap.className = pose[at7][3] < 0 ? 'l' : ''; }
     const hall = w(3), gl = w(5), D = Math.PI / 180;
     walk = mix(walk, through(starts[2]), ease); 
     // the globe follows whichever stop is being read
@@ -304,7 +304,7 @@ void main(){vec3 n=normalize(vN);
     sl.style.opacity = clamp(.5 + po[3] / 2); sr.style.opacity = clamp(.5 - po[3] / 2);
     if (wide && !still) me.style.transform = `translate3d(${sm.x * -16}px,${sm.y * 8}px,0)`;
 
-    // the mo'arraq dome: assembled by the scroll, taken apart when the next chapter arrives
+    // the tiled dome: assembled by the scroll, taken apart when the next chapter arrives
     const mr = mo.getBoundingClientRect(), dIn = smooth((H * .95 - mr.top) / (H * .7)), dOut = smooth((H * .98 - mr.bottom) / (H * .75));
     dp = mix(dp, still ? 1 : clamp((H * .35 - mr.top) / (mr.height - H * .85)), ease); U.uHide.value = dIn * (1 - dOut); mesh.visible = U.uHide.value < .999;
     dome.mesh.visible = dIn > 0 && dOut < .999; arms.forEach((l, n) => l.classList.toggle('on', dp > .1 + n * .083));
