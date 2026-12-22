@@ -4,10 +4,10 @@ window.makePortrait = () => {
   const pos = [], nor = [], cen = [], ran = [], col = []; let o = 4, seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let q = 0; q < count; q++) {
     const c = [dv.getInt16(o, true) / 50 * S, dv.getInt16(o + 2, true) / 50 * S, dv.getInt16(o + 4, true) / 1e4], m = u8[o + 6], n = m & 63, halo = m >> 6, rgb = [u8[o + 7], u8[o + 8], u8[o + 9]], sx = dv.getInt8(o + 10) / 60, sy = dv.getInt8(o + 11) / 60; o += 12;
-    const P = []; for (let i = 0; i < n; i++, o += 2) P.push([dv.getInt8(o) / 3 * S, dv.getInt8(o + 1) / 3 * S]); if (o % 2) o++;
-    const r = [rnd(), rnd(), rnd()], g = halo ? .014 : .0012, bev = halo ? .022 : .0055, tall = halo ? .07 : .022, l = Math.hypot(sx, sy, 1), N = [sx / l, sy / l, 1 / l];
-    const pull = (p, d) => { const L = Math.hypot(...p) || 1, k = 1 - Math.min(.5, d / L); return [p[0] * k, p[1] * k]; }, top = P.map(p => pull(p, g + bev)), low = P.map(p => pull(p, g)), zz = p => -(sx * p[0] + sy * p[1]) * .8;
-    const add = (x, y, z, a) => { pos.push(x, y, z); nor.push(a[0] * 127, a[1] * 127, a[2] * 127); cen.push(c[0], c[1], c[2], halo); ran.push(r[0] * 255, r[1] * 255, r[2] * 255); col.push(...(dim ? rgb.map(v => v * .7) : rgb)); };
+    const P = []; for (let i = 0; i < n; i++, o += 2) P.push([dv.getInt8(o) / (halo ? 3 : 6) * S, dv.getInt8(o + 1) / (halo ? 3 : 6) * S]); if (o % 2) o++;
+    const r = [rnd(), rnd(), rnd()], rad = P.reduce((a, p) => a + Math.hypot(...p), 0) / n, g = halo ? .014 : rad * .035, bev = halo ? .022 : Math.min(.007, rad * .1), tall = halo ? .07 : Math.min(.022, rad * .35), l = Math.hypot(sx, sy, 1), N = [sx / l, sy / l, 1 / l];
+    const pull = (p, d) => { const L = Math.hypot(...p) || 1, k = 1 - Math.min(.5, d / L); return [p[0] * k, p[1] * k]; }, top = P.map(p => pull(p, g + bev)), low = P.map(p => pull(p, g)), zz = p => -(sx * p[0] + sy * p[1]) * .7;
+    const add = (x, y, z, a) => { pos.push(x, y, z); nor.push(a[0] * 127, a[1] * 127, a[2] * 127); cen.push(c[0], c[1], c[2], halo); ran.push(r[0] * 255, r[1] * 255, r[2] * 255); col.push(...(dim ? rgb.map(v => v * .74) : rgb)); };
     let dim = false;
     for (let i = 0; i < n; i++) { const a = top[i], b = top[(i + 1) % n], A = low[i], B = low[(i + 1) % n], ex = (a[0] + b[0]) / 2, ey = (a[1] + b[1]) / 2, el = Math.hypot(ex, ey) || 1, E = [N[0] * .6 + ex / el * .8, N[1] * .6 + ey / el * .8, N[2] * .6];
       add(0, 0, 0, N); add(a[0], a[1], zz(a), N); add(b[0], b[1], zz(b), N); add(a[0], a[1], zz(a), E); add(A[0], A[1], zz(A) - tall, E); add(B[0], B[1], zz(B) - tall, E); add(a[0], a[1], zz(a), E); add(B[0], B[1], zz(B) - tall, E); add(b[0], b[1], zz(b), E); }
@@ -29,10 +29,10 @@ void main(){ float halo=aC.w; vec3 c=aC.xyz,p=position,n=normal,ax=normalize(aR-
   if(halo<.5){ float edge=max(smoothstep(-2.75,-4.1,c.y),smoothstep(1.7,4.,c.x-.45*c.y-1.1)*smoothstep(-1.3,-2.2,c.y)*.75); if(aR.y<edge){ float k=fract(uT*.075+aR.x); q+=vec3(k*(1.6+aR.z*1.6),k*(.5+aR.x*1.6)-.25*k*k,k*(aR.z*1.8-.3))*e; a+=k*(3.+aR.z*5.); size*=(1.-k)*smoothstep(0.,.12,k); } }
   q+=(normalize(vec3(c.xy,1.+aR.z*3.))*(2.+aR.x*7.)+(aR.yzx-.5)*3.)*uOut*uOut; a+=uOut*(2.+aR.y*6.); size*=1.-smoothstep(.55,1.,uOut);
   vec4 cv=modelViewMatrix*vec4(q,1.); vec2 d=cv.xy/(-cv.z)-uPtr; float f=exp(-dot(d,d)*(halo>.5?300.:620.)); cv.xyz+=vec3(normalize(d+1e-4)*f*.03,f*.2); a+=f*(aR.x-.5)*.9;
-  vec4 v=cv+modelViewMatrix*vec4(spin(p,ax,a)*size,0.); vN=normalize(normalMatrix*(spin(n,ax,a)+(aR-.5)*(halo>.5?.12:.13))); vC=aCol; vV=v.xyz; vHalo=halo; vLit=f*.25+t*(1.-t); gl_Position=projectionMatrix*v; }`, fragmentShader: `
+  vec4 v=cv+modelViewMatrix*vec4(spin(p,ax,a)*size,0.); vN=normalize(normalMatrix*(spin(n,ax,a)+(aR-.5)*(halo>.5?.12:.1))); vC=aCol; vV=v.xyz; vHalo=halo; vLit=f*.25+t*(1.-t); gl_Position=projectionMatrix*v; }`, fragmentShader: `
 uniform vec3 uL; varying vec3 vN,vC,vV; varying float vLit,vHalo;
 void main(){ vec3 n=normalize(vN),e=normalize(-vV); if(dot(n,e)<0.)n=-n; vec3 L=normalize(uL-vV),h=normalize(L+e),r=reflect(-e,n);
   float dif=max(dot(n,L),0.),sp=pow(max(dot(n,h),0.),80.),sh=pow(max(dot(n,h),0.),12.),fr=pow(1.-max(dot(n,e),0.),3.); vec3 sky=mix(vec3(.05,.08,.28),vec3(.5,.74,1.),smoothstep(-.2,.9,r.y));
-  gl_FragColor=vec4(vC*(.6+.6*dif)+sky*(.03+fr*.45)+vec3(1.,.88,.68)*(sp*.42+sh*(.05+vHalo*.1))+vC*vLit*.5,1.); }` }));
+  float H=vHalo; gl_FragColor=vec4(vC*mix(.76+.3*dif,.6+.6*dif,H)+sky*(.015+fr*mix(.2,.45,H))+vec3(1.,.9,.76)*(sp*mix(.2,.42,H)+sh*(.03+H*.12))+vC*vLit*.5,1.); }` }));
   mesh.frustumCulled = false; return { mesh, U, count };
 };

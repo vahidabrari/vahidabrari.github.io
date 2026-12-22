@@ -1,11 +1,11 @@
 // One set of blocks that rebuilds itself as the page scrolls: 0 loose, 1 shamseh rosette, 2 network of stars, 3 arcade, 4 Cyrus Cylinder, 5 globe, 6 star chip, 7 the nine colours, 8 loose.
-// Separate glazed models join it: portrait.js (opening), dome.js (tilework chapter), simurgh.js (contact)
+// Separate glazed models join it: portrait.js (opening), dome.js (tilework chapter), door.js (contact)
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
-let strikeAt = -9;
+let strikeAt = -9, came = false;
 
 // Copies the contact line shown on the page; works even where 3D does not
 $('#copy').onclick = async e => {
@@ -136,7 +136,7 @@ h => { // patterns of growth: loose tiles find their place in the frame; one is 
     else if (near > h * S * .55 && (Math.hypot(X, Y) < 118 || rim.some(p => edge(p, X, Y) < 14))) put(x, y, .1, 3, h * .85);
   }
 },
-() => { } // loose blocks around the Simurgh, whose feathers are in simurgh.js
+() => { } // loose blocks around the doorway of door.js
 ];
 
 // find the finest grid that fits the block budget, then fill the rest with drifting dust
@@ -205,14 +205,14 @@ void main(){vec3 n=normalize(vN);
 
   const dome = makeDome(small, still), D7 = dome.U, mo = $('#mosaic'), arms = $$('.arms li'); let dp = 0, armHover = -9; scene.add(dome.mesh);
   const face = makePortrait(), fU = face.U; scene.add(face.mesh);
-  const bird = makeSimurgh(small, still), bU = bird.U; let born = 0; scene.add(bird.mesh);
+  const door = makeDoor(small), bU = door.U; let born = 0, open = 0; scene.add(door.mesh);
   arms.forEach((l, n) => { const a = l.firstElementChild; a.onpointerenter = a.onfocus = () => armHover = n; a.onpointerleave = a.onblur = () => armHover = -9; });
   $('#cities').innerHTML = cities.map(c => `<span>${c[0]}</span>`).join('');
-  const tags = $$('#cities span'), stops = $$('.stops li'), secs = $$('section'), me = $('#me'), sl = $('#sl'), sr = $('#sr');
+  const tags = $$('#cities span'), stops = $$('.stops li'), secs = $$('section'), sl = $('#sl'), sr = $('#sr');
   const starts = [1, 2, 3, 4, 5, 6, 7, 8].map(k => secs.find(s => +s.dataset.s == k));
   // pose of each object: tilt x, turn y, lift y, side (1 = right of the text), scale
   const pose = [[.02, -.22, -.1, 1, .83], [0, -.1, .2, 1, .92], [.05, .25, 0, 1, .92], [0, 0, 0, 1, 1], [.12, .42, 0, -1, .95], [0, 0, 0, 1, .95], [-.5, .42, 0, -1, .76], [-.2, .28, -.32, 1, .74], [.22, -.38, .1, 1, .84]];
-  const names = [`A portrait in ${face.count.toLocaleString('en')} cut tiles`, '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'The Simurgh, carrying the scales of justice'], cap = $('#cap');
+  const names = [`A portrait in ${face.count.toLocaleString('en')} cut tiles`, '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'An Iranian door with its two knockers'], cap = $('#cap');
   const hues = $$('.hues li'); let hover = null, pick = -9, join = 1; hues.forEach(l => { l.onpointerenter = e => { if (e.pointerType == 'mouse') hover = l; }; l.onpointerleave = () => hover = null; });
   let W, H, wide, prog = 0, turn = 0, walk = 0, seg = -1, ptr = { x: 0, y: 0, on: 0 }, sm = { x: 0, y: 0 }, slow = 0, last = 0;
   const size = () => { W = innerWidth; H = innerHeight; wide = W > 900; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); cam.aspect = W / H; };
@@ -236,7 +236,7 @@ void main(){vec3 n=normalize(vN);
     U.uF.value = f; U.uT.value = T;
     sm.x = mix(sm.x, ptr.x * ptr.on, ease * .5); sm.y = mix(sm.y, ptr.y * ptr.on, ease * .5);
 
-    join = mix(join, 1 - smooth((through(starts[6]) - .12) / .5), ease); U.uJoin.value = join;
+    join = mix(join, 1 - smooth((through($('#patterns')) - .12) / .5), ease); U.uJoin.value = join;
     let hue = hover; if (!hue) for (const l of hues) if (l.getBoundingClientRect().top < H * .62) hue = l;
     const want = hue ? +hue.dataset.k : -9; hues.forEach(l => l.classList.toggle('on', l == hue)); if (want != pick) { pick = want; U.uPick.value = want; }
 
@@ -264,7 +264,6 @@ void main(){vec3 n=normalize(vN);
     const ox = wide ? -.225 * po[3] * W : 0, oy = wide ? 0 : H * .2, tan = .3153; cam.setViewOffset(W, H, ox, oy, W, H);
     U.uPtr.value.set(ptr.on ? (ptr.x * W / 2 + ox) / (H / 2) * tan : 99, ptr.on ? (ptr.y * H / 2 - oy) / (H / 2) * tan : 99);
     sl.style.opacity = clamp(.5 + po[3] / 2); sr.style.opacity = clamp(.5 - po[3] / 2);
-    if (wide && !still) me.style.transform = `translate3d(${sm.x * -16}px,${sm.y * 8}px,0)`;
 
     // the portrait gathers when the page opens and scatters into the next chapter
     face.mesh.visible = prog < .98;
@@ -273,12 +272,15 @@ void main(){vec3 n=normalize(vN);
       fU.uL.value.set(mix(2.6, ptr.x * 4.5, ptr.on * .6), mix(3.4, ptr.y * 3.5, ptr.on * .5), 5 - dist);
       face.mesh.rotation.set(-sm.y * .16, -.1 + sway * .7 + sm.x * .3, 0); face.mesh.position.set(0, wide ? .3 : .55, 0); face.mesh.scale.setScalar(wide ? .98 : .94);
     }
-    // the Simurgh gathers in the last chapter; copying the address sets the scales swinging
-    bird.mesh.visible = prog > 7.02;
-    if (bird.mesh.visible) {
-      const q = performance.now() / 1000 - strikeAt; bU.uIn.value = still ? +(prog > 7.5) : clamp((prog - 7) * 1.05); bU.uT.value = T; bU.uTilt.value = Math.sin(T * .9) * .055 - sm.x * .16 + (q > 0 && q < 5 && !still ? .3 * Math.exp(-q * 1.1) * Math.sin(q * 6) : 0); bU.uLook.value.set(sm.x * .32 + Math.sin(T * .5) * .05, sm.y * .2); bU.uPtr.value.copy(U.uPtr.value);
-      bU.uL.value.set(mix(3.2, ptr.x * 4.5, ptr.on * .6), mix(3.6, ptr.y * 3.5, ptr.on * .5), 4.2 - dist);
-      bird.mesh.rotation.set(-sm.y * .1, .16 + (sway + sm.x * .2), -.03); bird.mesh.position.set(-.05, (wide ? -.05 : .1) + (still ? 0 : Math.sin(T * .7) * .06), 0); bird.mesh.scale.setScalar(.82);
+    // the doorway gathers in the last chapter, someone knocks, and it opens; copying the address knocks again
+    door.mesh.visible = prog > 7.02;
+    if (prog > 7.9 && !came) { came = true; if (strikeAt < 0) strikeAt = performance.now() / 1000 + .9; } if (prog < 7.3) { came = false; strikeAt = -9; }
+    if (door.mesh.visible) {
+      const q = performance.now() / 1000 - strikeAt, lift = strikeAt > 0 && q > 0 && q < 1 ? Math.abs(Math.sin(q * Math.PI * 2)) * .75 : 0, ready = came && strikeAt > 0 && q > 1.15;
+      open = still ? +(prog > 7.5) : mix(open, ready ? 1 : q > 0 && q < 1.15 ? open : 0, 1 - Math.exp(-dt * 1.7));
+      bU.uIn.value = still ? +(prog > 7.5) : clamp((prog - 7) * 1.05); bU.uKnock.value = lift; bU.uOpen.value = open * .9 + (still ? 0 : Math.sin(T * .8) * .02 * open); bU.uT.value = T; bU.uPtr.value.copy(U.uPtr.value); door.glow.visible = bU.uIn.value > .8;
+      bU.uL.value.set(mix(3, ptr.x * 4.5, ptr.on * .6), mix(3.4, ptr.y * 3.5, ptr.on * .5), 4.6 - dist);
+      door.mesh.rotation.set(.03 - sm.y * .1, -.22 + sway * .3 + sm.x * .12, 0); door.mesh.position.set(0, wide ? -.12 : .1, 0); door.mesh.scale.setScalar(.93);
     }
     // the tiled dome: assembled by the scroll, taken apart when the next chapter arrives
     const mr = mo.getBoundingClientRect(), dIn = smooth((H * .95 - mr.top) / (H * .7)), dOut = smooth((H * .98 - mr.bottom) / (H * .75));
