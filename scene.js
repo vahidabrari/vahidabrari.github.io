@@ -1,11 +1,11 @@
-// One set of blocks that rebuilds itself as the page scrolls: 0 loose, 1 shamseh rosette, 2 network of stars, 3 arcade, 4 Cyrus Cylinder, 5 globe, 6 star chip, 7 the nine colours, 8 loose.
-// Separate glazed models join it: portrait.js (opening), dome.js (tilework chapter), door.js (contact)
+// One set of blocks that rebuilds itself as the page scrolls: 0 loose, 1 shamseh rosette, 2 network of stars, 3 columned hall, 4 Cyrus Cylinder, 5 globe, 6 star chip, 7 the nine colours, 8 loose.
+// Separate glazed models join it: portrait.js (opening), dome.js (tilework chapter), gate.js (contact)
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
-let strikeAt = -9, came = false;
+let strikeAt = -9;
 
 // Copies the contact line shown on the page; works even where 3D does not
 $('#copy').onclick = async e => {
@@ -75,14 +75,14 @@ h => { // network
   L.flat().forEach((p, i) => { const c = i % 5 == 2 ? 1 : i % 3 ? 0 : 4; for (let x = -.42; x <= .42; x += h) for (let y = -.42; y <= .42; y += h) if (inside(star, x * 144, y * 144)) for (const z of [-h, 0, h]) if (z || edge(star, x * 144, y * 144) < h * 144) put(p[0] + x, p[1] + y, p[2] + z, z && Math.hypot(x, y) < .13 ? (c == 1 ? 0 : 1) : c, h * .9); });
   for (let l = 0; l < 3; l++) L[l].forEach((a, i) => L[l + 1].forEach((b, j) => { if ((i * 3 + j * 5 + l) % 5 < 3) k.line(a, b, 3, .42, 1.15); }));
 },
-h => { // courthouse colonnade under Persian arches, walked through along z
+h => { // a columned hall of Persepolis: bull capitals and flat beams, walked through along z
   h *= 2; const k = kit(h);
   for (let i = 0; i < 10; i++) for (const s of [-1, 1]) { const x = s * 2.9, z = 1 - i * 4.4; k.tube(x, -2.5, 2.3, z, .46, 0); for (const y of [-2.75, 2.55]) { const n = Math.round(1.5 / h); for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) if (!a || !b || a == n || b == n) put(x - .75 + a / n * 1.5, y, z - .75 + b / n * 1.5, i % 2 ? 2 : 4, h * .9); } }
   for (const s of [-1, 1]) for (const y of [2.95, 3.25]) for (let z = 2; z > -40; z -= h) put(s * 2.9, y, z, y > 3 ? 2 : 0, h * .85);
   for (let x = -4.2; x <= 4.2; x += h * 2) for (let z = 3; z > -41; z -= h * 2) put(x, -3, z, Math.abs(x) < h ? 1 : (Math.round(x / h / 2) + Math.round(z / h / 2)) % 4 ? 3 : 4, h * (Math.abs(x) < h ? .3 : .7));
-  const arch = u => 2.05 * (Math.pow(1 - Math.pow(u, 2.3), .62) * .78 + (1 - u) * .22);
+  const arch = () => 0; for (let i = 0; i < 10; i++) for (const s of [-1, 1]) for (const q of [-1, 1]) { const x = s * 2.9 + q * .85, z = 1 - i * 4.4; k.box(x - .3, x + .3, 2.75, 3.15, z - .22, z + .22, 0); k.box(x + q * .3 - .16, x + q * .3 + .16, 3.1, 3.42, z - .16, z + .16, 1); }
   for (let i = 0; i < 10; i++) for (let x = -2.9; x <= 2.9; x += h * .55) { const y = 3.4 + arch(Math.abs(x) / 2.9), z = 1 - i * 4.4; put(x, y, z, 0, h * .85); put(x * 1.09, y + .32, z, i % 2 ? 1 : 4, h * .85); if (i % 3 == 0) put(x * 1.09, y + .32, z - h, 4, h * .85); }
-  for (let x = -4; x <= 4; x += h) for (let y = 3.6; y <= 6.6; y += h) { const u = Math.abs(x) / 3.16, rim = y > 6.6 - h * 1.5 || Math.abs(x) > 4 - h * 1.5; if (rim || u >= 1 || y > 3.95 + arch(u)) { const g = (Math.round(x / h) + Math.round(y / h)) % 4, q = (Math.round(x / h) - Math.round(y / h) + 400) % 4; put(x, y, 1.6, rim ? 0 : g == 0 && q == 0 ? 1 : g == 0 || q == 0 ? 4 : 2, h * .88); } }
+  for (let x = -4; x <= 4; x += h) for (let y = 3.6; y <= 5.2; y += h) { const u = Math.abs(x) / 3.16, rim = y > 5.2 - h * 1.5 || Math.abs(x) > 4 - h * 1.5; if (rim || u >= 1 || y > 3.95 + arch(u)) { const g = (Math.round(x / h) + Math.round(y / h)) % 4, q = (Math.round(x / h) - Math.round(y / h) + 400) % 4; put(x, y, 1.6, rim ? 0 : g == 0 && q == 0 ? 1 : g == 0 || q == 0 ? 4 : 2, h * .88); } }
   for (let u = 0; u < 1; u += .035) for (let v = 0; v < 1; v += .035) if (glyph(u, v)) put((u - .5) * 6, (v - .5) * 6, -42, 1, .2);
 },
 h => { // Cyrus Cylinder: wedge marks on clay at one end, ones and zeros on lapis at the other
@@ -136,7 +136,7 @@ h => { // patterns of growth: loose tiles find their place in the frame; one is 
     else if (near > h * S * .55 && (Math.hypot(X, Y) < 118 || rim.some(p => edge(p, X, Y) < 14))) put(x, y, .1, 3, h * .85);
   }
 },
-() => { } // loose blocks around the doorway of door.js
+() => { } // loose blocks around the gate of gate.js
 ];
 
 // find the finest grid that fits the block budget, then fill the rest with drifting dust
@@ -205,14 +205,14 @@ void main(){vec3 n=normalize(vN);
 
   const dome = makeDome(small, still), D7 = dome.U, mo = $('#mosaic'), arms = $$('.arms li'); let dp = 0, armHover = -9; scene.add(dome.mesh);
   const face = makePortrait(), fU = face.U; scene.add(face.mesh);
-  const door = makeDoor(small), bU = door.U; let born = 0, open = 0; scene.add(door.mesh);
+  const gate = makeGate(small), bU = gate.U; let born = 0, flow = 0; scene.add(gate.mesh);
   arms.forEach((l, n) => { const a = l.firstElementChild; a.onpointerenter = a.onfocus = () => armHover = n; a.onpointerleave = a.onblur = () => armHover = -9; });
   $('#cities').innerHTML = cities.map(c => `<span>${c[0]}</span>`).join('');
   const tags = $$('#cities span'), stops = $$('.stops li'), secs = $$('section'), sl = $('#sl'), sr = $('#sr');
   const starts = [1, 2, 3, 4, 5, 6, 7, 8].map(k => secs.find(s => +s.dataset.s == k));
   // pose of each object: tilt x, turn y, lift y, side (1 = right of the text), scale
   const pose = [[.02, -.22, -.1, 1, .83], [0, -.1, .2, 1, .92], [.05, .25, 0, 1, .92], [0, 0, 0, 1, 1], [.12, .42, 0, -1, .95], [0, 0, 0, 1, .95], [-.5, .42, 0, -1, .76], [-.2, .28, -.32, 1, .74], [.22, -.38, .1, 1, .84]];
-  const names = ['', '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'An Iranian door with its two knockers'], cap = $('#cap');
+  const names = ['', '', 'A neural network of eight-pointed stars', 'A columned hall of Persepolis, leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'The Gate of All Nations, Persepolis'], cap = $('#cap');
   const hues = $$('.hues li'); const keys = $$('.key li'), keyBox = $('#pattern'); let hover = null, pick = -9, join = 1; [...hues, ...keys].forEach(l => { l.onpointerenter = e => { if (e.pointerType == 'mouse') hover = l; }; l.onpointerleave = () => hover = null; });
   let W, H, wide, prog = 0, turn = 0, walk = 0, seg = -1, ptr = { x: 0, y: 0, on: 0 }, sm = { x: 0, y: 0 }, slow = 0, last = 0;
   const size = () => { W = innerWidth; H = innerHeight; wide = W > 900; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); cam.aspect = W / H; };
@@ -248,7 +248,7 @@ void main(){vec3 n=normalize(vN);
     glow.lerp(tone.set(here.dataset.g || '#2a5be0'), still ? 1 : ease * .35);
     deep.copy(night).lerp(glow, .42); back.style.setProperty('--gx', (wide ? 50 + 20 * po[3] : 50) + '%'); back.style.setProperty('--g1', '#' + glow.getHexString()); back.style.setProperty('--g2', '#' + deep.getHexString()); fog.copy(night).lerp(glow, .3); U.uMist.value.set(fog.r, fog.g, fog.b); core.material.color.copy(night).lerp(glow, .12);
 
-    const at7 = Math.round(prog), line7 = here.id == 'documents' ? '' : here.id == 'mosaic' ? `An Iranian tiled dome, ${dome.count.toLocaleString('en')} separate pieces` : names[at7]; if (cap.textContent != line7) { cap.textContent = line7; cap.className = pose[at7][3] < 0 ? 'l' : ''; }
+    const at7 = Math.round(prog), line7 = here.id == 'documents' ? '' : here.id == 'mosaic' ? `Iranian tilework, ${dome.count.toLocaleString('en')} separate pieces` : names[at7]; if (cap.textContent != line7) { cap.textContent = line7; cap.className = pose[at7][3] < 0 ? 'l' : ''; }
     const hall = w(3), gl = w(5), D = Math.PI / 180;
     walk = mix(walk, through(starts[2]), ease); 
     // the globe follows whichever stop is being read
@@ -274,15 +274,13 @@ void main(){vec3 n=normalize(vN);
       fU.uL.value.set(mix(2.6, ptr.x * 4.5, ptr.on * .6), mix(3.4, ptr.y * 3.5, ptr.on * .5), 5 - dist);
       face.mesh.rotation.set(-sm.y * .07, sway * .35 + sm.x * .13, 0); face.mesh.position.set(0, wide ? .3 : .55, 0); face.mesh.scale.setScalar(wide ? .98 : .94);
     }
-    // the doorway gathers in the last chapter, someone knocks, and it opens; copying the address knocks again
-    door.mesh.visible = prog > 7.02;
-    if (prog > 7.9 && !came) { came = true; if (strikeAt < 0) strikeAt = performance.now() / 1000 + .9; } if (prog < 7.3) { came = false; strikeAt = -9; }
-    if (door.mesh.visible) {
-      const q = performance.now() / 1000 - strikeAt, lift = strikeAt > 0 && q > 0 && q < 1 ? Math.abs(Math.sin(q * Math.PI * 2)) * .75 : 0, ready = came && strikeAt > 0 && q > 1.15;
-      open = still ? +(prog > 7.5) : mix(open, ready ? 1 : q > 0 && q < 1.15 ? open : 0, 1 - Math.exp(-dt * 1.7));
-      bU.uIn.value = still ? +(prog > 7.5) : clamp((prog - 7) * 1.05); bU.uKnock.value = lift; bU.uOpen.value = open * .9 + (still ? 0 : Math.sin(T * .8) * .02 * open); bU.uT.value = T; bU.uPtr.value.copy(U.uPtr.value); door.glow.visible = bU.uIn.value > .8;
+    // the gate gathers in the last chapter and letters start to travel; copying the address sends a burst of them
+    gate.mesh.visible = prog > 7.02;
+    if (gate.mesh.visible) {
+      const q = performance.now() / 1000 - strikeAt; flow += still ? 0 : dt * (.06 + (q < 2.5 ? .55 * Math.exp(-q * 1.5) : 0)); bU.uFlow.value = flow + .35;
+      bU.uIn.value = still ? +(prog > 7.5) : clamp((prog - 7) * 1.05); bU.uOpen.value = still ? +(prog > 7.5) : smooth((prog - 7.75) / .25); bU.uT.value = T; bU.uPtr.value.copy(U.uPtr.value); gate.glow.visible = bU.uIn.value > .8;
       bU.uL.value.set(mix(3, ptr.x * 4.5, ptr.on * .6), mix(3.4, ptr.y * 3.5, ptr.on * .5), 4.6 - dist);
-      door.mesh.rotation.set(.03 - sm.y * .1, -.22 + sway * .3 + sm.x * .12, 0); door.mesh.position.set(0, wide ? -.12 : .1, 0); door.mesh.scale.setScalar(.93);
+      gate.mesh.rotation.set(.05 - sm.y * .1, -.27 + sway * .5 + sm.x * .16, 0); gate.mesh.position.set(0, wide ? -.12 : .22, 0); gate.mesh.scale.setScalar(.89);
     }
     // the tiled dome: assembled by the scroll, taken apart when the next chapter arrives
     const mr = mo.getBoundingClientRect(), dIn = smooth((H * .95 - mr.top) / (H * .7)), dOut = smooth((H * .98 - mr.bottom) / (H * .75));

@@ -1,0 +1,66 @@
+// The last chapter: the Gate of All Nations at Persepolis, with its double-bull columns. Letters travel out of it, as they did with the couriers of the Persian royal post.
+window.makeGate = small => {
+  const TAU = Math.PI * 2, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C = Object.fromEntries(Object.entries({ cream: '#f8f0de', gold: '#ffb545', brass: '#e59a2c', teal: '#07b09c', aqua: '#33d6cc', sky: '#1494e4', blue: '#2f5ced', lapis: '#1a3bb4', night: '#0f2168', stone: '#d9a066', sand: '#edc58d', dark: '#a8683a', red: '#cf2d30', pink: '#ee3a95', orange: '#ee8a34', violet: '#6c4fe0', mist: '#0a6f7c' }).map(([k, v]) => [k, rgb(v)]));
+  let seed = 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pos = [], nor = [], cen = [], ran = [], col = [], mat = [];
+  const push = (p, n, c, r, k, part, metal) => { pos.push(...p); nor.push(n[0] * 127, n[1] * 127, n[2] * 127); cen.push(...c); ran.push(...r); col.push(...k); mat.push(part, metal); };
+  // a cut piece with a bevelled edge, lying in the plane of the door
+  const piece = (pts, z, h, c, part = 0, bev = .028, gap = .012, rr, at) => {
+    const n = pts.length, g = [0, 1].map(k => pts.reduce((a, p) => a + p[k], 0) / n), r = rr || [rnd() * 255, rnd() * 255, rnd() * 255], s = .93 + rnd() * .14, k = c.map(v => Math.min(255, v * s)), q = pts.map(p => [p[0] - g[0], p[1] - g[1]]), pull = (p, d) => { const l = Math.hypot(...p) || 1, f = 1 - Math.min(.55, d / l); return [p[0] * f, p[1] * f]; }, o = at || [g[0], g[1], z + h], D = [g[0] - o[0], g[1] - o[1], z + h - o[2]];
+    const area = pts.reduce((a, p, i) => { const b = pts[(i + 1) % n]; return a + p[0] * b[1] - b[0] * p[1]; }, 0); if (area < 0) q.reverse(); const hi = q.map(p => pull(p, gap + bev)), lo = q.map(p => pull(p, gap)), A = (p, zz, nn) => push([p[0] + D[0], p[1] + D[1], zz + D[2]], nn, o, r, k, part, 0);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, ex = hi[j][1] - hi[i][1], ey = hi[i][0] - hi[j][0], l = Math.hypot(ex, ey) || 1, N = [ex / l * .78, ey / l * .78, .62], F = [0, 0, 1]; A([0, 0], 0, F); A(hi[i], 0, F); A(hi[j], 0, F); A(hi[i], 0, N); A(lo[i], -h, N); A(lo[j], -h, N); A(hi[i], 0, N); A(lo[j], -h, N); A(hi[j], 0, N); }
+  };
+  const solid = (g, c, part, x, y, z, metal = 0, at) => { if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, q = g.attributes.normal, o = at || [x, y, z], r = [rnd() * 255, rnd() * 255, rnd() * 255]; for (let i = 0; i < p.count; i++) push([p.getX(i) + x - o[0], p.getY(i) + y - o[1], p.getZ(i) + z - o[2]], [q.getX(i), q.getY(i), q.getZ(i)], o, r, c, part, metal); };
+  const rect = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
+  const star = (x, y, r, k = .72, off = 0) => [...Array(16)].map((_, i) => { const a = i / 16 * TAU + off, q = i % 2 ? r * k : r; return [x + Math.sin(a) * q, y + Math.cos(a) * q]; });
+
+  // ---- steps and platform
+  [[-3.1, 5.0, 1.5], [-3.25, 5.5, 1.9], [-3.4, 6.0, 2.3]].forEach(([y, w, d], k) => { for (let i = 0; i < 9; i++) solid(new THREE.BoxGeometry(w / 9 - .015, .14, d), (i + k) % 2 ? C.stone : C.sand, 0, -w / 2 + (i + .5) * w / 9, y, d / 2 - .75); });
+  // ---- the portal: stone jambs faced with glazed rosettes, as on the bricks of Susa
+  const B = -3.03, IN = .98, OUT = 1.72, TOP = 1.12, box = (x0, x1, y0, y1, z0, z1, c) => solid(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), c, 0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  for (const e of [-1, 1]) box(...(e < 0 ? [-OUT, -IN] : [IN, OUT]), B, TOP, -.75, .12, C.stone); box(-OUT, OUT, TOP, 1.72, -.75, .12, C.stone);
+  const rosette = (x, y, w, i) => { piece(rect(x, y, w, w), .12, .05, C.cream, 0, .018, .004); piece(rect(x, y, w * .88, w * .88), .16, .03, i % 2 ? C.lapis : C.mist, 0, .012, 0); for (let p = 0; p < 12; p++) { const a = p / 12 * TAU, P = (r, d) => [x + Math.sin(a + d) * r * w, y + Math.cos(a + d) * r * w]; piece([P(.12, -.1), P(.27, -.21), P(.36, -.15), P(.385, 0), P(.36, .15), P(.27, .21), P(.12, .1)], .19, .035, p % 2 ? C.cream : i % 2 ? C.aqua : C.gold, 0, .012, .001); } solid(new THREE.SphereGeometry(w * .105, 14, 10), C.gold, 0, x, y, .2, 1); };
+  const n = 8, w = (TOP - B) / n; for (const e of [-1, 1]) for (let i = 0; i < n; i++) rosette(e * 1.43, B + (i + .5) * w, w * .98, i); for (let i = 0; i < 7; i++) rosette((i - 3) * .491, 1.42, .48, i);
+  // stepped frame around the opening
+  [[.0, .055, .17, C.gold], [.06, .11, .13, C.teal], [.115, .15, .1, C.cream]].forEach(([a, b, h, c]) => { const m = small ? 14 : 22; for (const e of [-1, 1]) for (let i = 0; i < m; i++) piece(rect(e * (IN + (a + b) / 2), B + (i + .5) * (TOP - B) / m, b - a, (TOP - B) / m), .12, h, i % 2 && c == C.teal ? C.sky : c, 0, .01, .002); for (let i = 0; i < 12; i++) piece(rect(-IN - b + (i + .5) * (IN + b) / 6, TOP + (a + b) / 2, (IN + b) / 6, b - a), .12, h, i % 2 && c == C.teal ? C.sky : c, 0, .01, .002); });
+  // the fluted cornice that crowns every doorway at Persepolis, and stepped merlons above it
+  for (let i = 0; i < 30; i++) for (let j = 0; j < 6; j++) { const t = j / 5, x = (i - 14.5) * .118 * (1 + t * .06); solid(new THREE.BoxGeometry(.108, .1, .3), j == 5 ? C.gold : [C.teal, C.cream, C.lapis][i % 3], 0, x, 1.78 + j * .088, .02 + t * t * .3); }
+  box(-1.96, 1.96, 2.27, 2.38, -.7, .52, C.sand); for (let i = 0; i < 26; i++) piece(rect((i - 12.5) * .15, 2.325, .15, .1), .52, .03, i % 2 ? C.gold : C.lapis, 0, .012, .003);
+  for (let m = -2; m <= 2; m++) for (let k = 0; k < 4; k++) { const W = .62 - k * .15; box(m * .78 - W / 2, m * .78 + W / 2, 2.38 + k * .12, 2.5 + k * .12, .1, .4, k % 2 ? C.sand : C.stone); piece(rect(m * .78, 2.44 + k * .12, W - .04, .1), .4, .03, k == 3 ? C.gold : [C.teal, C.sky, C.lapis][k], 0, .014, 0); }
+
+  // ---- columns with double-bull capitals
+  for (const e of [-1, 1]) {
+    const X = e * 2.52, Zc = .1, ball = (r, x, y, z, sx, sy, sz, c, metal = 0, rz = 0) => solid(new THREE.SphereGeometry(r, 18, 12).scale(sx, sy, sz).rotateZ(rz), c, 0, X + x, y, Zc + z, metal), rod = (pts, r, c, metal = 0) => solid(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 14, r, 8), c, 0, X, 0, Zc, metal);
+    solid(new THREE.LatheGeometry([[0, 0], [.44, 0], [.45, .07], [.4, .12], [.42, .2], [.36, .36], [.26, .47], [.27, .52], [.23, .56], [0, .56]].map(p => new THREE.Vector2(...p)), 32), C.sand, 0, X, B, Zc); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; solid(new THREE.SphereGeometry(.05, 8, 6).scale(1, 2.6, 1), i % 2 ? C.teal : C.gold, 0, X + Math.sin(a) * .39, B + .27, Zc + Math.cos(a) * .39); }
+    const s = new THREE.Shape(), F = 14; for (let i = 0; i <= F * 6; i++) { const a = i / (F * 6) * TAU, r = .2 - .022 * Math.abs(Math.cos(a * F / 2)); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } const g = new THREE.ExtrudeGeometry(s, { depth: 3.55, bevelEnabled: false, steps: 1 }).rotateX(-Math.PI / 2); solid(g, C.sand, 0, X, B + .55, Zc);
+    const y = 1.07; solid(new THREE.LatheGeometry([[.2, 0], [.25, .03], [.2, .07], [.3, .22], [.33, .27], [.24, .3], [.2, .36], [.27, .44], [.27, .48], [0, .48]].map(p => new THREE.Vector2(...p)), 28), C.stone, 0, X, y, Zc); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; solid(new THREE.SphereGeometry(.042, 8, 6).scale(1, 2.4, 1), i % 2 ? C.lapis : C.aqua, 0, X + Math.sin(a) * .27, y + .17, Zc + Math.cos(a) * .27); }
+    for (const q of [-1, 1]) for (const z of [-.13, .13]) solid(new THREE.TorusGeometry(.075, .032, 8, 18), C.gold, 0, X + q * .2, y + .43, Zc + z, 1);
+    // the two bulls, back to back
+    const b = 1.78; ball(.23, 0, b, 0, 1.75, .8, .92, C.stone); solid(new THREE.BoxGeometry(.3, .1, .5), C.lapis, 0, X, b + .2, Zc); solid(new THREE.BoxGeometry(.34, .05, .54), C.gold, 0, X, b + .27, Zc, 1);
+    for (const q of [-1, 1]) {
+      ball(.2, q * .33, b + .03, 0, 1, 1.15, .95, C.stone); rod([[q * .34, b + .08, 0], [q * .45, b + .3, 0], [q * .52, b + .44, 0]], .135, C.stone); for (let i = 0; i < 9; i++) { const a = (i - 4) * .33; ball(.036, q * (.47 + .075 * Math.cos(a)), b + .2 - Math.abs(i - 4) * .006, Math.sin(a) * .155, 1, 1, 1, i % 2 ? C.teal : C.lapis); ball(.034, q * (.44 + .1 * Math.cos(a)), b + .12, Math.sin(a) * .18, 1, 1, 1, i % 2 ? C.gold : C.aqua, i % 2); }
+      ball(.135, q * .56, b + .5, 0, 1.12, .9, .82, C.stone, 0, q * -.35); ball(.088, q * .7, b + .42, 0, 1.25, .85, .85, C.sand, 0, q * -.4); ball(.03, q * .8, b + .4, 0, .7, .7, 1.7, C.dark); for (const z of [-1, 1]) { ball(.026, q * .62, b + .54, z * .095, 1, 1, .7, C.cream); ball(.015, q * .635, b + .54, z * .113, 1, 1, .7, C.night); ball(.05, q * .47, b + .54, z * .17, .5, .55, 1.5, C.stone); rod([[q * .5, b + .6, z * .07], [q * .48, b + .7, z * .16], [q * .54, b + .83, z * .17], [q * .64, b + .9, z * .12]], .024, C.gold, 1); }
+      ball(.045, q * .59, b + .63, 0, 1.5, .6, 1.7, C.lapis); for (const z of [-.12, .12]) { rod([[q * .36, b - .06, z], [q * .55, b - .05, z], [q * .6, b - .13, z]], .055, C.stone); rod([[q * .6, b - .13, z], [q * .5, b - .2, z], [q * .38, b - .19, z]], .045, C.stone); ball(.05, q * .37, b - .19, z, 1.1, .8, 1, C.gold, 1); }
+    }
+  }
+
+  // ---- letters that come out of the gate
+  const L = small ? 12 : 20; for (let i = 0; i < L; i++) { const r = [(i * .618 % 1) * 255, rnd() * 255, rnd() * 255], o = [0, 0, 0], W = .3, H = .2, c = [C.cream, C.cream, C.aqua, C.gold][i % 4]; piece(rect(0, 0, W * 2, H * 2), 0, .03, c, 1, .012, 0, r, o); piece([[-W * .95, H * .92], [W * .95, H * .92], [0, -H * .22]], .03, .014, c.map(v => v * .86), 1, .014, 0, r, o); piece(star(0, -H * .12, .065, .74), .044, .02, C.red, 1, .01, 0, r, o); }
+
+  const g = new THREE.BufferGeometry(), A = (k, a, s, Ty, n) => g.setAttribute(k, new THREE.BufferAttribute(new Ty(a), s, n)); A('position', pos, 3, Float32Array); A('normal', nor.map(v => Math.max(-127, Math.min(127, v))), 3, Int8Array, true); A('aC', cen, 3, Float32Array); A('aR', ran, 3, Uint8Array, true); A('aCol', col, 3, Uint8Array, true); A('aM', mat, 2, Float32Array);
+  const U = { uIn: { value: 0 }, uOpen: { value: 0 }, uFlow: { value: 0 }, uT: { value: 0 }, uPtr: { value: new THREE.Vector2(99, 99) }, uL: { value: new THREE.Vector3() } };
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: `
+attribute vec3 aC,aR,aCol; attribute vec2 aM; uniform float uIn,uOpen,uFlow,uT; uniform vec2 uPtr; varying vec3 vN,vC,vV; varying float vLit,vM,vWarm;
+vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+vec3 spin(vec3 v,vec3 k,float a){float c=cos(a);return v*c+cross(k,v)*sin(a)+k*dot(k,v)*(1.-c);}
+void main(){ vec3 c=aC,ax=normalize(aR-.5+vec3(.01)),q; float a,size,f=0.,t=0.;
+  if(aM.x>.5){ float k=fract(uFlow+aR.x); float sd=aR.y>.5?1.:-1.; q=vec3(mix((aR.y-.5)*.9,sd*(.9+aR.z*(sd>0.?2.5:1.3)),k*k*(3.-2.*k)),mix(-1.2+aR.z*.8,.4+aR.y*2.9-sd*0.,pow(k,1.3))+sin(k*9.+aR.x*20.)*.12,mix(-.85,3.6+aR.z*1.4,k)); a=sin(uT*.9+aR.x*30.)*.45+(aR.z-.5)*.8; ax=normalize(vec3(.3,.8*sd,.35)); size=smoothstep(0.,.14,k)*(1.-smoothstep(.8,1.,k))*uOpen*(.8+aR.z*.35); vWarm=(1.-k)*.6; }
+  else { t=clamp((uIn*1.8-aR.x*.3-(aC.y+3.)*.085)/.55,0.,1.); float e=1.-pow(1.-t,3.),away=1.-e; vec3 far=c*1.4+vec3((aR.xy-.5)*vec2(9.,7.),mix(-3.,5.,aR.z)); q=mix(c,far,away); a=away*(3.+aR.y*6.); size=smoothstep(0.,.25,uIn-aR.z*.15); vWarm=exp(-max(max(abs(q.x+position.x)-.98,(q.y+position.y-1.1)),0.)*2.6)*uOpen; }
+  vec4 cv=modelViewMatrix*vec4(q,1.); vec2 d=cv.xy/(-cv.z)-uPtr; f=exp(-dot(d,d)*320.)*(1.-step(.5,aM.y))*step(length(position),.4); cv.z+=f*.16; a+=f*(aR.x-.5)*.6;
+  vec4 v=cv+modelViewMatrix*vec4(spin(position,ax,a)*size,0.); vN=normalize(normalMatrix*(spin(normal,ax,a)+(aR-.5)*.07*(1.-aM.y))); vC=aCol; vV=v.xyz; vM=aM.y; vLit=f*.3+t*(1.-t); gl_Position=projectionMatrix*v; }`, fragmentShader: `
+uniform vec3 uL; varying vec3 vN,vC,vV; varying float vLit,vM,vWarm;
+void main(){ vec3 n=normalize(vN),e=normalize(-vV); if(dot(n,e)<0.)n=-n; vec3 L=normalize(uL-vV),h=normalize(L+e),r=reflect(-e,n); float dif=max(dot(n,L),0.),sp=pow(max(dot(n,h),0.),80.),sh=pow(max(dot(n,h),0.),12.),fr=pow(1.-max(dot(n,e),0.),3.); vec3 sky=mix(vec3(.05,.09,.26),vec3(.5,.76,1.),smoothstep(-.2,.9,r.y));
+  vec3 c=vC*(.38+.8*dif)+sky*(.03+fr*.4+vM*.12)+vec3(1.,.87,.62)*(sp*(.45+vM*.6)+sh*(.09+vM*.35))+vC*vLit*.5+(vC*.55+vec3(.22,.12,.03))*vWarm*.75; gl_FragColor=vec4(c,1.); }` }));
+  // what is behind the gate: morning light
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 4.5), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float uOpen,uT; varying vec2 p; void main(){ vec2 o=p-vec2(0.,-.7); float a=atan(o.x,o.y),d=length(o*vec2(1.2,.62)); float ray=.5+.5*sin(a*16.+uT*.25); vec3 c=mix(vec3(1.,.97,.86),vec3(1.,.74,.32),smoothstep(.05,1.,d)); c=mix(c,vec3(.93,.45,.2),smoothstep(.8,1.7,d)); c=mix(c,vec3(.28,.3,.72),smoothstep(1.35,2.3,d)); c+=vec3(.16,.1,.03)*ray*smoothstep(.2,.8,d); gl_FragColor=vec4(c*mix(.3,1.,uOpen),1.); }` }));
+  glow.position.set(.12, -1.05, -.78); mesh.add(glow); mesh.frustumCulled = glow.frustumCulled = false; return { mesh, U, glow };
+};
