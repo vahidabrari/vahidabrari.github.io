@@ -103,17 +103,25 @@ h1{font-size:clamp(54px,8.6vw,132px);font-weight:750;line-height:.9}
 #about p{font-size:clamp(19px,1.6vw,23px);line-height:1.5}
 #about img{display:block;width:min(100%,560px);margin:auto;height:auto;will-change:transform;mask:linear-gradient(#000 82%,transparent)}
 #about .col>p+p{margin-top:16px}
-#about .note{font-size:17px;color:var(--soft);margin-top:18px}
+.gap{margin:34px 0}.gap li{padding:20px 0;border-top:1px solid var(--line)}.gap li:last-child{border-bottom:1px solid var(--line)}
+#about .law{font:500 clamp(22px,1.9vw,28px)/1.25 "Source Serif 4",Georgia,serif}
+.gap code{display:block;margin:8px 0;color:var(--teal);font:500 clamp(15px,1.25vw,18px)/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;min-height:1.5em}
+#about .ask{font-size:17px;color:var(--soft)}
+@media(min-width:901px){#me{position:sticky;bottom:0}}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;margin-top:40px}
 .nums b{display:block;font-size:clamp(34px,3.4vw,48px);font-stretch:125%;line-height:1.1;color:var(--glow)}
 .nums li{font-size:16px;line-height:1.4;color:var(--soft)}
 @media(max-width:900px){#about{display:flex;flex-direction:column-reverse;padding-top:12vh;align-items:stretch}#about .col{padding-bottom:28px}#about img{width:min(78vw,420px);margin-bottom:-12px}}
 </style>
 <section id="about" data-k="4" data-g="#0d8c8a" style="--c:#00b8a3" data-s="1"><div class="col">
-<h2>This is me, on the journey</h2>
-<p>I am a researcher and legal consultant working in international law, economic law and emerging technologies such as artificial intelligence and blockchain. At Sapienza University of Rome I researched smart contracts and what AI and blockchain can do for legal and commercial systems.</p>
-<p>My goal is to continue this journey and bring law together with emerging technology, so that I can help shape the future of international law and the digital economy.</p>
-<p class="note">Each chapter below is one tile, and one piece of my life. As you scroll, the pieces find their place in the mark at the top.</p>
+<h2>Where law meets code</h2>
+<p>I study how the law should govern artificial intelligence, and how AI tools should be judged inside legal practice.</p>
+<ol class="gap">
+<li><p class="law">The goods must arrive within a reasonable time.</p><code>if (days &gt; 30) refund(buyer);</code><p class="ask">Who decided that “reasonable” means thirty days?</p></li>
+<li><p class="law">Everyone has the right to be heard.</p><code>if (score &lt; 0.5) reject(claim);</code><p class="ask">A score is not a hearing, and it gives no reasons.</p></li>
+<li><p class="law">Whoever causes harm must repair it.</p><code>liable = model.predict(facts);</code><p class="ask">A model can give a probability. It cannot take responsibility.</p></li>
+</ol>
+<p>I work in the space between those lines, through research on AI liability, litigation before the Federal Court of Canada, and the design of legal rules as code.</p>
 <ul class="nums"><li><b>EB-1A</b>USCIS classification for extraordinary ability in law and technology, 2024</li><li><b>Top 10</b>worldwide of more than 8,000 submissions, JTI Make It Bright, Geneva 2021</li><li><b>200+</b>Federal Court of Canada matters supported as a law clerk</li><li><b>7</b>conference papers, published or accepted</li></ul>
 </div><img id="me" src="portrait.webp" width="760" height="799" alt="Portrait of Vahid Abrari in a dark suit and round glasses"></section>
 
@@ -203,8 +211,10 @@ h1{font-size:clamp(54px,8.6vw,132px);font-weight:750;line-height:.9}
 <h2>From Iran to America</h2>
 <p class="tile">Orange tile. The road between the cities, in study and in work.</p>
 <div class="story">
+<p>My path runs through international law, economic law and emerging technologies such as artificial intelligence and blockchain. At Sapienza University of Rome I researched smart contracts and what AI and blockchain can do for legal and commercial systems.</p>
 <p>Along the way I have represented clients in negotiations, given legal advice, and drafted contracts for companies and organizations. I have worked with legal and commercial institutions to make their processes simpler and keep them in line with international standards.</p>
 <p>Our idea for smart contracts won the Iranian round of Make It Bright and was named one of the top 10 of 8,000 ideas from around the world. I also took first place in the moot court competition for humanitarian law, where my team represented the Iranian Red Crescent Society.</p>
+<p>My goal is to continue this journey and bring law together with emerging technology, so that I can help shape the future of international law and the digital economy.</p>
 </div>
 <ol class="stops">
 <li><div class="at"><svg class="ic" aria-hidden="true"><use href="#i-lar"/></svg><div><time>2016 to 2019</time><h3>Larestan</h3><span>Iran</span></div></div><dl><dt>Study</dt><dd>Bachelor of Laws (LL.B.), Islamic Azad University. 149 credits.</dd><dt>Work</dt><dd>Volunteer secretary, Larestan branch of the Iranian Red Crescent Society.</dd></dl></li>
@@ -332,9 +342,9 @@ footer{padding:22px max(5vw,20px);font-size:14px;color:var(--soft);display:flex;
 </main>
 <footer><span>© 2026 Vahid Abrari</span><span>Rosette and colours: traditional Iranian tilework. Map data: Natural Earth</span></footer>
 
-<script src="land.js"></script>
-<script src="three.min.js"></script>
-<script src="dome.js"></script>
-<script src="scene.js"></script>
+<script src="land.js?v=5"></script>
+<script src="three.min.js?v=5"></script>
+<script src="dome.js?v=5"></script>
+<script src="scene.js?v=5"></script>
 </body>
 </html>

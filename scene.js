@@ -16,6 +16,17 @@ $('#copy').onclick = async e => {
   setTimeout(() => b.textContent = label, 2200);
 };
 
+// Introduction: each legal sentence is rewritten, letter by letter, into the code below it
+if (!still && window.IntersectionObserver) {
+  const seen = new IntersectionObserver(es => es.forEach(({ isIntersecting, target: c }) => {
+    if (!isIntersecting) return; seen.unobserve(c);
+    const end = c.textContent, from = c.previousElementSibling.textContent, t0 = performance.now(), marks = '01{}();=<>§'; c.setAttribute('aria-label', end);
+    const step = now => { const k = (now - t0) / 1500 * (end.length + 12); let o = ''; for (let i = 0; i < end.length; i++) o += i < k - 12 ? end[i] : i < k ? marks[Math.floor(Math.random() * marks.length)] : from[i] || ' '; c.textContent = o; if (k < end.length + 12) requestAnimationFrame(step); else c.textContent = end; };
+    requestAnimationFrame(step);
+  }), { rootMargin: '0px 0px -28% 0px' });
+  $$('.gap code').forEach(c => seen.observe(c));
+}
+
 const small = innerWidth < 900;
 const N = small ? 7000 : 14000;
 const TAU = Math.PI * 2;
