@@ -1,4 +1,4 @@
-// The opening portrait: tiles gather into his photograph, in front of the rosette of his portfolio. One side of the face and the coat stay in tiles.
+// The opening portrait: tiles gather into his photograph, in front of the rosette of his portfolio. The face stays a natural photograph; only the coat breaks into tiles.
 window.makePortrait = () => {
   const raw = atob(window.FACE), u8 = Uint8Array.from(raw, c => c.charCodeAt(0)), dv = new DataView(u8.buffer), count = dv.getInt32(0, true), S = 1 / 108;
   const pos = [], nor = [], cen = [], ran = [], col = []; let o = 4, seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
