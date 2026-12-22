@@ -66,7 +66,7 @@ h => { // rosette: white straps raised around coloured tiles
   for (let x = -3.4; x <= 3.4; x += h) for (let y = -3.4; y <= 3.4; y += h) {
     const X = x * S, Y = y * S; let hit = null, near = 1e9;
     for (const t of tiles) { if (inside(t[0], X, Y)) { hit = t; break; } near = Math.min(near, edge(t[0], X, Y)); }
-    if (hit) put(x, y, hit[1] == 4 ? .3 : hit[1] == 1 ? .1 : .16, hit[1], h * .92);
+    if (hit) put(x, y, hit[1] == 4 ? .3 : hit[1] == 1 ? .1 : .16, hit[1], h * .92, hit[1]);
     else if (near > h * S * .55 && (Math.hypot(X, Y) < 118 || rim.some(p => edge(p, X, Y) < 14))) { put(x, y, .34, 0, h * .9); if (near > 10 || Math.hypot(X, Y) > 150) put(x, y, .34 - h, 0, h * .9); }
   }
 },
@@ -159,18 +159,18 @@ if (renderer) {
   const box = new THREE.BoxGeometry(1, 1, 1), geo = new THREE.InstancedBufferGeometry(); geo.index = box.index; geo.setAttribute('position', box.attributes.position); geo.setAttribute('normal', box.attributes.normal); geo.instanceCount = N;
   shapes.forEach(s => { s.a = new THREE.InstancedBufferAttribute(s.pos, 4); s.p = new THREE.InstancedBufferAttribute(s.part, 1); });
   const r4 = new Float32Array(N * 4); for (let i = 0; i < r4.length; i++) r4[i] = rnd(); geo.setAttribute('aR', new THREE.InstancedBufferAttribute(r4, 4));
-  const U = { uC: { value: palette.map(c => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); }) }, uF: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uT: { value: 0 }, uPick: { value: -9 }, uJoin: { value: 1 }, uHide: { value: 0 }, uOff: { value: palette.map((_, i) => { const t = tiles.slice(1, 9).find(t => t[1] == i); if (!t) return new THREE.Vector2(); const m = t[0].reduce((a, q) => [a[0] + q[0] / 5, a[1] + q[1] / 5], [0, 0]), l = Math.hypot(...m); return new THREE.Vector2(m[0] / l * 1.15, m[1] / l * 1.15); }) }, uPtr: { value: new THREE.Vector2(99, 99) }, uFog: { value: new THREE.Vector2(14, 34) }, uMist: { value: new THREE.Vector3(.06, .1, .3) }, uGrow: { value: cities.map(() => 0) }, uBase: { value: cities.map(c => new THREE.Vector3(...onGlobe(c[1], c[2], R + .04))) },
+  const U = { uC: { value: palette.map(c => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); }) }, uF: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uT: { value: 0 }, uPick: { value: -9 }, uJoin: { value: 1 }, uLift: { value: 0 }, uHide: { value: 0 }, uOff: { value: palette.map((_, i) => { const t = tiles.slice(1, 9).find(t => t[1] == i); if (!t) return new THREE.Vector2(); const m = t[0].reduce((a, q) => [a[0] + q[0] / 5, a[1] + q[1] / 5], [0, 0]), l = Math.hypot(...m); return new THREE.Vector2(m[0] / l * 1.15, m[1] / l * 1.15); }) }, uPtr: { value: new THREE.Vector2(99, 99) }, uFog: { value: new THREE.Vector2(14, 34) }, uMist: { value: new THREE.Vector3(.06, .1, .3) }, uGrow: { value: cities.map(() => 0) }, uBase: { value: cities.map(c => new THREE.Vector3(...onGlobe(c[1], c[2], R + .04))) },
     uCity: { value: cities.map(c => { const n = new THREE.Vector3(...onGlobe(c[1], c[2], 1)), e = new THREE.Vector3(0, 1, 0).cross(n).normalize(), u = n.clone().cross(e).multiplyScalar(.93).addScaledVector(n, .37).normalize(), z = e.clone().cross(u), k = 1.12; return new THREE.Matrix3().set(e.x * k, u.x * k, z.x * k, e.y * k, u.y * k, z.y * k, e.z * k, u.z * k, z.z * k); }) } };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: `
 attribute vec4 aA,aB,aR; attribute float aPA,aPB;
-uniform float uF,uA,uB,uT,uPick,uJoin,uHide; uniform vec2 uOff[14]; uniform mat3 uCity[7]; uniform vec3 uBase[7]; uniform float uGrow[7]; uniform vec2 uPtr,uFog; uniform vec3 uC[14];
+uniform float uF,uA,uB,uT,uPick,uLift,uJoin,uHide; uniform vec2 uOff[14]; uniform mat3 uCity[7]; uniform vec3 uBase[7]; uniform float uGrow[7]; uniform vec2 uPtr,uFog; uniform vec3 uC[14];
 varying vec3 vN,vC; varying float vG,vFog;
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 vec3 act(vec3 p,float part,float sh){
   if(sh>4.5&&sh<5.5&&part>.5){int c=int(part-.5);p=uBase[c]+uCity[c]*(p*uGrow[c]);}
   if(sh>3.5&&sh<4.5)p.yz=rot(p.yz,uT*.22);
   if(sh>6.5&&sh<7.5){float on=max(0.,1.-abs(part-uPick)); p.z+=on*.9; vec2 o=uOff[int(part+.5)]; float j=part>4.5&&part<5.5?max(uJoin,.62+.08*sin(uT*.9)):uJoin; p.xy+=o*j; if(part>3.5)p.z+=j*(.5+.5*sin(uT*.9+part*1.7))*.7;}
-  if(sh>.5&&sh<1.5)p.xy=rot(p.xy,uT*.09);
+  if(sh>.5&&sh<1.5){p.z+=max(0.,1.-abs(part-uPick))*uLift*.75;p.xy=rot(p.xy,uT*.09);}
   return p;}
 vec3 col(float c){return uC[int(c+.5)];}
 void main(){
@@ -213,7 +213,7 @@ void main(){vec3 n=normalize(vN);
   // pose of each object: tilt x, turn y, lift y, side (1 = right of the text), scale
   const pose = [[.02, -.22, -.1, 1, .83], [0, -.1, .2, 1, .92], [.05, .25, 0, 1, .92], [0, 0, 0, 1, 1], [.12, .42, 0, -1, .95], [0, 0, 0, 1, .95], [-.5, .42, 0, -1, .76], [-.2, .28, -.32, 1, .74], [.22, -.38, .1, 1, .84]];
   const names = ['', '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'An Iranian door with its two knockers'], cap = $('#cap');
-  const hues = $$('.hues li'); let hover = null, pick = -9, join = 1; hues.forEach(l => { l.onpointerenter = e => { if (e.pointerType == 'mouse') hover = l; }; l.onpointerleave = () => hover = null; });
+  const hues = $$('.hues li'); const keys = $$('.key li'), keyBox = $('#pattern'); let hover = null, pick = -9, join = 1; [...hues, ...keys].forEach(l => { l.onpointerenter = e => { if (e.pointerType == 'mouse') hover = l; }; l.onpointerleave = () => hover = null; });
   let W, H, wide, prog = 0, turn = 0, walk = 0, seg = -1, ptr = { x: 0, y: 0, on: 0 }, sm = { x: 0, y: 0 }, slow = 0, last = 0;
   const size = () => { W = innerWidth; H = innerHeight; wide = W > 900; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); cam.aspect = W / H; };
   addEventListener('resize', size); size();
@@ -238,6 +238,8 @@ void main(){vec3 n=normalize(vN);
 
     join = mix(join, 1 - smooth((through($('#patterns')) - .12) / .5), ease); U.uJoin.value = join;
     let hue = hover; if (!hue) for (const l of hues) if (l.getBoundingClientRect().top < H * .62) hue = l;
+    // the key to the pattern: each piece lifts in turn while its name lights up
+    const kr = keyBox.getBoundingClientRect(), beat = T / 1.7; let lift = 1; if (!hue && !still && kr.top < H * .5 && kr.bottom > H * .45) { hue = keys[Math.floor(beat) % 9]; lift = Math.sin(beat % 1 * Math.PI); } U.uLift.value = hover ? mix(U.uLift.value, 1, ease) : lift; keys.forEach(l => l.classList.toggle('on', l == hue));
     const want = hue ? +hue.dataset.k : -9; hues.forEach(l => l.classList.toggle('on', l == hue)); if (want != pick) { pick = want; U.uPick.value = want; }
 
     const A = pose[i], B = pose[i + 1], e = smooth(f), po = A.map((a, j) => mix(a, B[j], e));

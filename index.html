@@ -99,6 +99,24 @@ h1{font-size:clamp(54px,8.6vw,132px);font-weight:750;line-height:.9}
 </div></section>
 
 <style>
+#pattern{min-height:100vh;display:flex;align-items:center}
+#pattern h2{font-size:clamp(38px,4.6vw,66px)}#pattern em{font-style:normal;color:#2bd3bd}
+#pattern p{font-size:clamp(18px,1.5vw,22px);line-height:1.5}#pattern p+p{margin-top:14px}
+.key{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:2px 28px;margin-top:28px}
+.key a{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--soft);transition:color .3s}
+.key i{flex:none;width:22px;height:19px;background:var(--a);clip-path:polygon(0 24%,50% 0,100% 24%,100% 62%,50% 100%,0 62%);transition:transform .35s}
+.key li:first-child i{height:22px;clip-path:polygon(50% 0,64% 15%,85% 15%,85% 36%,100% 50%,85% 64%,85% 85%,64% 85%,50% 100%,36% 85%,15% 85%,15% 64%,0 50%,15% 36%,15% 15%,36% 15%)}
+.key .on a,.key a:hover{color:#fff}.key .on i{transform:scale(1.4)}
+@media(max-width:900px){.key{grid-template-columns:repeat(2,auto);gap:0 22px}}
+</style>
+<section id="pattern" data-g="#0d8c8a" data-s="1"><div class="col">
+<h2>This is <em>me</em> on the journey…</h2>
+<p>The design you see is Iranian tilework, <span lang="fa-Latn">kashi-kari</span>. Separate pieces, each with its own shape and colour, lock together into one pattern.</p>
+<p>I tell my story the same way, in nine pieces. The green star at the centre is me. Every colour around it is one chapter of my life, and the last one is still unfinished.</p>
+<ul class="key"><li data-k="4" style="--a:#00b8a3"><a href="#about"><i></i>Me</a></li><li data-k="8" style="--a:#8068e8"><a href="#research"><i></i>Research</a></li><li data-k="7" style="--a:#4f70f0"><a href="#experience"><i></i>Experience</a></li><li data-k="9" style="--a:#ee3a95"><a href="#publications"><i></i>Publications</a></li><li data-k="11" style="--a:#e89a58"><a href="#path"><i></i>Journey</a></li><li data-k="10" style="--a:#f08bbb"><a href="#honors"><i></i>Honors</a></li><li data-k="6" style="--a:#0a94e6"><a href="#training"><i></i>Training</a></li><li data-k="12" style="--a:#e03a3e"><a href="#documents"><i></i>Documents</a></li><li data-k="5" style="--a:#a83a48"><a href="#patterns"><i></i>What comes next</a></li></ul>
+</div></section>
+
+<style>
 #about{min-height:100vh}
 #about p{font-size:clamp(19px,1.6vw,23px);line-height:1.5}
 #about .say{font-size:clamp(23px,2.15vw,31px);line-height:1.36;font-weight:550;margin-bottom:.9em}
@@ -333,12 +351,12 @@ footer{padding:22px max(5vw,20px);font-size:14px;color:var(--soft);display:flex;
 </main>
 <footer><span>© 2026 Vahid Abrari</span><span>Rosette and colours: traditional Iranian tilework. Map data: Natural Earth</span></footer>
 
-<script src="land.js?v=11"></script>
-<script src="three.min.js?v=11"></script>
-<script src="dome.js?v=11"></script>
-<script src="face-data.js?v=11"></script>
-<script src="portrait.js?v=11"></script>
-<script src="door.js?v=11"></script>
-<script src="scene.js?v=11"></script>
+<script src="land.js?v=12"></script>
+<script src="three.min.js?v=12"></script>
+<script src="dome.js?v=12"></script>
+<script src="face-data.js?v=12"></script>
+<script src="portrait.js?v=12"></script>
+<script src="door.js?v=12"></script>
+<script src="scene.js?v=12"></script>
 </body>
 </html>
