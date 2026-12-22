@@ -212,7 +212,7 @@ void main(){vec3 n=normalize(vN);
   const starts = [1, 2, 3, 4, 5, 6, 7, 8].map(k => secs.find(s => +s.dataset.s == k));
   // pose of each object: tilt x, turn y, lift y, side (1 = right of the text), scale
   const pose = [[.02, -.22, -.1, 1, .83], [0, -.1, .2, 1, .92], [.05, .25, 0, 1, .92], [0, 0, 0, 1, 1], [.12, .42, 0, -1, .95], [0, 0, 0, 1, .95], [-.5, .42, 0, -1, .76], [-.2, .28, -.32, 1, .74], [.22, -.38, .1, 1, .84]];
-  const names = [`A portrait in ${face.count.toLocaleString('en')} cut tiles`, '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'An Iranian door with its two knockers'], cap = $('#cap');
+  const names = ['', '', 'A neural network of eight-pointed stars', 'A Persian arcade leading to the section sign', 'The Cyrus Cylinder, turning from cuneiform into code', 'Seven cities, from Iran to America', 'A processor cut as an eight-pointed star', 'The pattern, with one tile still on its way', 'An Iranian door with its two knockers'], cap = $('#cap');
   const hues = $$('.hues li'); let hover = null, pick = -9, join = 1; hues.forEach(l => { l.onpointerenter = e => { if (e.pointerType == 'mouse') hover = l; }; l.onpointerleave = () => hover = null; });
   let W, H, wide, prog = 0, turn = 0, walk = 0, seg = -1, ptr = { x: 0, y: 0, on: 0 }, sm = { x: 0, y: 0 }, slow = 0, last = 0;
   const size = () => { W = innerWidth; H = innerHeight; wide = W > 900; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); cam.aspect = W / H; };
@@ -268,9 +268,9 @@ void main(){vec3 n=normalize(vN);
     // the portrait gathers when the page opens and scatters into the next chapter
     face.mesh.visible = prog < .98;
     if (face.mesh.visible) {
-      born = still ? 1 : Math.min(1, born + dt / 2.8); fU.uIn.value = born; fU.uOut.value = still ? +(prog > .5) : clamp(prog * 1.15); fU.uT.value = T; fU.uPtr.value.copy(U.uPtr.value);
+      born = still ? 1 : Math.min(1, born + dt / 2.8); fU.uIn.value = born; fU.uPhoto.value = fU.uMap.value ? smooth((born - .74) / .24) * (1 - smooth(prog / .14)) : 0; fU.uOut.value = still ? +(prog > .5) : clamp(prog * 1.15); fU.uT.value = T; fU.uPtr.value.copy(U.uPtr.value);
       fU.uL.value.set(mix(2.6, ptr.x * 4.5, ptr.on * .6), mix(3.4, ptr.y * 3.5, ptr.on * .5), 5 - dist);
-      face.mesh.rotation.set(-sm.y * .16, -.1 + sway * .7 + sm.x * .3, 0); face.mesh.position.set(0, wide ? .3 : .55, 0); face.mesh.scale.setScalar(wide ? .98 : .94);
+      face.mesh.rotation.set(-sm.y * .07, sway * .35 + sm.x * .13, 0); face.mesh.position.set(0, wide ? .3 : .55, 0); face.mesh.scale.setScalar(wide ? .98 : .94);
     }
     // the doorway gathers in the last chapter, someone knocks, and it opens; copying the address knocks again
     door.mesh.visible = prog > 7.02;
