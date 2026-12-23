@@ -69,7 +69,7 @@ nav{display:flex;gap:24px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;font-size:15px;line-height:44px}
 @media(max-width:600px){header{gap:18px}nav{gap:18px;mask:linear-gradient(90deg,#000 80%,transparent)}}
 </style>
-<header><a href="#top"><span><i>{</i> Vahid Abrari <i>}</i></span></a><nav aria-label="Sections"><a href="#research">Research</a><a href="#building">Building</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#path">Journey</a><a href="#honors">Honors</a><a href="#training">Training</a><a href="#documents">Documents</a><a href="#contact">Contact</a><a class="cv" href="Vahid_Abrari_CV.pdf">CV</a></nav></header>
+<header><a href="#top"><span><i>{</i> Vahid Abrari <i>}</i></span></a><nav aria-label="Sections"><a href="#research">Research</a><a href="#building">Building</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#path">Journey</a><a href="#honors">Honors</a><a href="#training">Training</a><a href="#documents">Courses</a><a href="#contact">Contact</a><a class="cv" href="Vahid_Abrari_CV.pdf">CV</a></nav></header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-lar" viewBox="0 0 48 48"><path d="M27 44V8h14v36zM30 14v12M34 14v12M38 14v12M4 44V33a10 10 0 0 1 20 0v11zM14 23v-5"/></symbol>
@@ -137,9 +137,9 @@ h1{font-size:clamp(50px,min(6.6vw,12.4vh),108px)!important}
 <style>#building .col>p+p{margin-top:16px;color:var(--soft)}#building .row{margin-top:30px}</style>
 <section id="building" data-s="2"><div class="col">
 <h2>What I am building</h2>
-<p style="font-size:22px;line-height:1.4"><b>WeighMyCase</b>, a team of AI agents that prepares a legal dispute before it reaches court.</p>
-<p>It finds the closest rulings in several countries, argues both sides, and lays out deadlines, steps and costs. Every claim needs a source. It is a prototype and gives legal information, not legal advice.</p>
-<div class="row"><a class="btn main" href="weighmycase/">Open WeighMyCase</a></div></div></section>
+<p style="font-size:22px;line-height:1.4"><b>Juratlas</b>, the map for legal problems.</p>
+<p>Pick a problem and see the whole route: every step, deadline and cost, in plain words and with sources. AI agents then find the closest rulings and argue both sides. It is a prototype and gives legal information, not legal advice.</p>
+<div class="row"><a class="btn main" href="https://vahidabrari.com/juratlas/">Open the demo</a></div></div></section>
 
 <style>
 .jobs li{padding-bottom:15vh}.jobs li:last-child{padding-bottom:0}
@@ -259,12 +259,10 @@ h1{font-size:clamp(50px,min(6.6vw,12.4vh),108px)!important}
 @media(max-width:900px){#documents{padding:60px 0;background:rgba(5,7,14,.9)}}
 </style>
 <section id="documents" data-s="6">
-<div class="bar"><div><h2>Documents</h2><p>The proof behind the work. Select a document to read it.</p></div><button class="btn" id="prev" type="button" aria-label="Previous document">←</button><button class="btn" id="next" type="button" aria-label="Next document">→</button></div>
-<ul id="shelf" tabindex="0" aria-label="Documents">
+<div class="bar"><div><h2>Courses</h2><p>Certificates from the courses I completed. Select one to read it.</p></div><button class="btn" id="prev" type="button" aria-label="Previous course">←</button><button class="btn" id="next" type="button" aria-label="Next course">→</button></div>
+<ul id="shelf" tabindex="0" aria-label="Courses">
 <li><button type="button"><img src="docs/ox.webp" loading="lazy" alt="Certificate: AI, Justice, and the Rule of Law"><h3>AI, Justice, and the Rule of Law</h3><p>University of Oxford and UNESCO, 2026</p></button></li>
-<li><button type="button"><img src="docs/be.webp" loading="lazy" alt="Certificate: Paper acceptance: AI training-data liability"><h3>Paper acceptance: AI training-data liability</h3><p>25th International Conference on Legal and Judicial Studies, Berlin, 2026</p></button></li>
 <li><button type="button"><img src="docs/hx.webp" loading="lazy" alt="Certificate: Contract Law: From Trust to Promise to Contract"><h3>Contract Law: From Trust to Promise to Contract</h3><p>HarvardX, Harvard Law School, 2026</p></button></li>
-<li><button type="button"><img src="docs/lo.webp" loading="lazy" alt="Certificate: Paper admission: blockchain and smart contracts"><h3>Paper admission: blockchain and smart contracts</h3><p>4th International Conference, London, 2024</p></button></li>
 <li><button type="button"><img src="docs/lu.webp" loading="lazy" alt="Certificate: AI and Law, with honours"><h3>AI and Law, with honours</h3><p>Lund University, 2023</p></button></li>
 <li><button type="button"><img src="docs/pe.webp" loading="lazy" alt="Certificate: Privacy Law and Data Protection"><h3>Privacy Law and Data Protection</h3><p>University of Pennsylvania, 2023</p></button></li>
 <li><button type="button"><img src="docs/pt.webp" loading="lazy" alt="Certificate: Patent Law"><h3>Patent Law</h3><p>University of Pennsylvania, 2024</p></button></li>
@@ -288,8 +286,8 @@ footer{padding:22px max(5vw,20px);font-size:14px;color:var(--soft);display:flex;
 </main>
 <footer><span>© 2026 Vahid Abrari</span><span>Map data: Natural Earth</span></footer>
 
-<script src="land.js?v=23"></script>
-<script src="three.min.js?v=23"></script>
-<script src="scene.js?v=23"></script>
+<script src="land.js?v=24"></script>
+<script src="three.min.js?v=24"></script>
+<script src="scene.js?v=24"></script>
 </body>
 </html>
